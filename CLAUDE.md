@@ -216,3 +216,38 @@ All media regeneration scripts live in `scripts/` — nothing is hand-tuned; eve
 **Preview deployment:** separate Pages project `nirnoy-v2` (does NOT touch production project `nirnoy`). Production swap happens only at Phase 4 approval.
 
 **Pending from review:** self-hosted WOFF2 (fonts via Google CDN this phase), real logo file, robots/sitemap (Phase 3 with per-page metadata).
+
+---
+
+## 13. Phase 2 QA pass (2026-12-31, branch `v2` — user-ordered hardening)
+
+**Gates now green:** `npm run build` ✓ · `npm run check` (astro check / TS) 0 errors ✓ · `npm test` (Vitest) **25/25** ✓ — tests cover token integrity, ascending duration/z-index scales, valid easings, reduced-motion kill-switch, **computed WCAG AA contrast for every text token against ink-900** (all ≥ 4.5:1, brass-500 measures 6.2:1), placeholder policy on built HTML, no v1 invented content leaked, no secrets in dist, no external font requests.
+Toolchain note: `package.json` pins `@astrojs/astro2tsx` to 0.1.4 (0.1.6's WASM/napi build fails under this sandbox's Node 24 — `convertToTsx is not a function`); revisit when upstream fixes. Astro templates must stay operator-free in attribute expressions (`??` in `set:html` crashed astro2tsx — precompute in frontmatter instead).
+
+**Self-review findings fixed:**
+- Fonts self-hosted: 5 latin-subset WOFF2 (Fraunces roman+italic var, Archivo var, IBM Plex Mono 400/500; 207 KB total) in `public/fonts/`, `src/styles/fonts.css` @font-face with swap; Google CDN links + preconnects removed → **zero third-party requests**.
+- Touch comfort layer in tokens.css: coarse-pointer min 44×44px for .btn/.tabs__tab/.acc__btn/.modal__trigger/.modal__close/.pcard__go (verified via iPhone emulation: btn-sm 38→44, modal trigger 27→44).
+- Safe-area insets respected via body env() padding.
+- All loading shimmer/skeleton animations refactored from `background-position` to **transform-only** loops on oversized pseudo-elements (`--duration-loop-fast/-slow` tokens added; "one motion system" — no ad-hoc durations left in components).
+- Tabs panels focusable (tabindex 0); accordion/tabs templates de-operatored; MediaFrame `src` optional for loading/empty states; placeholder StatBlocks no longer carry unverified values at all.
+
+**Responsive matrix (styleguide, overflow + touch):** 360/390/768/1024/1440/1920 all **no horizontal scroll**; touch targets ≥44px on coarse pointer; mobile layout is deliberately re-flowed (spec table becomes 2-row cards <760px), not shrunken desktop.
+
+**Perf (lab, headless Chromium, NO network/CPU throttling — optimistic absolutes, honest deltas):**
+| metric (390px) | before (CDN fonts) | after (self-hosted) |
+| --- | --- | --- |
+| LCP | 220ms (H1) | **108ms** |
+| FCP | 220ms | **108ms** |
+| CLS | 0.0011 | **0.0000** |
+| external requests | Google CSS + N font files | **0** |
+| interaction latency (event timing probe, 12 clicks) | — | 16–24ms (INP target <200ms) |
+
+**Could NOT measure here:** true INP on real mid-range Android (needs RUM/field data), throttled 4G LCP, safe-area rendering (no notch), battery/thermal behaviour, and real-user font-swap reflow. Field measurement is deferred to when real traffic exists (Cloudflare Web Analytics is a pending token, §10).
+
+## 14. Locked specs for queued phases (user-provided)
+
+**Phase 6 — tools (unchanged + emphasis):** planner → estimator (admin-editable rates, always "preliminary estimate", Vitest-pinned math) → AI assistant (approved corpus only, human handoff, never structural-safety/code-compliance verdicts) → consultation booking + lead dashboard → portal/commerce **proposal only**. All API keys server-side (Pages env vars); server-side input validation; per-IP rate limiting; spam protection (honeypot); RBAC; privacy notice at every capture point.
+
+**Phase 4/5 — motion audit & refinement criteria (locked):** one shared motion system (durations/easings/reveal patterns from tokens.css — no ad-hoc values); SVG line-drawing for technical diagrams; 3D only where it explains something — **user-supplied optimized GLB/GLTF, lazy-loaded, compressed, paused off-screen, static poster fallback**; honour prefers-reduced-motion; no scroll hijacking; animate transform/opacity wherever possible.
+
+**Responsive engineering bar (locked, every page):** test at 360/390/768/1024/1440/1920px; mobile layouts designed deliberately (not shrunken desktop); touch targets ≥44px; no horizontal scroll; safe areas respected; lighter 3D/motion on low-end devices with static fallback; mobile targets LCP < 2.5s, INP < 200ms, CLS < 0.1; image/font/bundle optimization with before-and-after reporting; state clearly what could not be measured.

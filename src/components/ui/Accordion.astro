@@ -13,13 +13,16 @@ interface Props {
 const { items, idPrefix } = Astro.props;
 
 // Dynamic <slot name={...}> is not allowed in Astro templates; pre-render.
-const itemHtml = new Map<string, string>();
-for (const it of items) {
-  itemHtml.set(it.id, Astro.slots.has(it.id) ? await Astro.slots.render(it.id) : '');
-}
+// (Operators like ?? inside attribute expressions crash astro2tsx.)
+const rows = await Promise.all(
+  items.map(async (it) => ({
+    ...it,
+    html: Astro.slots.has(it.id) ? await Astro.slots.render(it.id) : '',
+  }))
+);
 ---
 <div class="acc" data-accordion>
-  {items.map((it, i) => (
+  {rows.map((it, i) => (
     <div
       class:list={['acc__item', it.disabled && 'acc__item--disabled', it.loading && 'acc__item--loading']}
     >
@@ -48,7 +51,7 @@ for (const it of items) {
         hidden
         data-acc-panel
       >
-        <div class="acc__body" set:html={itemHtml.get(it.id)} />
+        <div class="acc__body" set:html={it.html} />
       </div>
     </div>
   ))}
@@ -138,7 +141,7 @@ for (const it of items) {
     border-radius: 50%;
     border: 1.5px solid color-mix(in oklab, var(--color-brass-300) 30%, transparent);
     border-top-color: var(--color-brass-300);
-    animation: acc-spin 0.7s var(--ease-linear) infinite;
+    animation: acc-spin var(--duration-loop-fast) var(--ease-linear) infinite;
   }
   @keyframes acc-spin { to { transform: rotate(360deg); } }
 </style>

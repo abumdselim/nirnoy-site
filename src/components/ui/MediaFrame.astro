@@ -3,7 +3,7 @@
    States: loading (shimmer), empty (placeholder notice), ready (img/video).
    Video: poster fallback always, plays gated by IO + reduced-motion. */
 interface Props {
-  src: string;
+  src?: string; /* optional in loading/empty states */
   alt?: string;
   ratio?: '16/10' | '4/5' | '1/1' | '3/2';
   mode?: 'image' | 'video';
@@ -70,19 +70,24 @@ const {
   }
   .mframe__media[poster] { background: var(--color-surface-1); }
 
-  /* state: loading — technical blueprint shimmer, not a gray blob */
-  .mframe__shimmer {
+  /* state: loading — technical blueprint shimmer, not a gray blob.
+     Stripes live on an oversized pseudo-element so the loop animates
+     transform only (composited); the frame itself never repaints. */
+  .mframe__shimmer { position: absolute; inset: 0; overflow: hidden; }
+  .mframe__shimmer::before {
+    content: '';
     position: absolute;
-    inset: 0;
+    inset: -2px -70px;
     background:
       repeating-linear-gradient(
         -45deg,
         var(--color-surface-1) 0 12px,
         color-mix(in oklab, var(--color-surface-2) 60%, var(--color-surface-1)) 12px 24px
       );
-    animation: mframe-slide 1.2s var(--ease-linear) infinite;
+    animation: mframe-slide var(--duration-loop-slow) var(--ease-linear) infinite;
+    will-change: transform;
   }
-  @keyframes mframe-slide { to { background-position: 34px 0; } }
+  @keyframes mframe-slide { to { transform: translateX(34px); } }
 
   /* state: empty — clearly marked placeholder */
   .mframe__empty {

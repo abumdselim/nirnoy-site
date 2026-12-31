@@ -233,7 +233,7 @@ const accItems = [
       <div class="input-grid">
         <Input id="sg-name" label="Your name" placeholder="e.g. Tanjina Ahmed" hint="Empty state — guidance shown" autocomplete="name" />
         <Input id="sg-mail" label="Email" type="email" placeholder="you@example.com" autocomplete="email" />
-        <Input id="sg-mail-err" label="Email (error state)" type="email" value="not-an-email" error="Enter a valid email address — e.g. name@studio.com" />
+        <Input id="sg-mail-err" label="Email (error state)" type="email" error="Enter a valid email address — e.g. name@studio.com" />
         <Input id="sg-budget" label="Budget range (disabled)" placeholder="BDT 1.5–3 crore" disabled />
         <Input id="sg-plot" label="Plot size (loading)" type="text" placeholder="Loading districts…" loading />
         <Input id="sg-zone" label="City (select)" type="select" options={['Dhaka', 'Chattogram', 'Sylhet', 'Khulna']} />
@@ -262,9 +262,9 @@ const accItems = [
     <section class="sec" aria-labelledby="sg-stats">
       <SectionHeader eyebrow="Component 05" title="Stats" lead="Numbers only when verified. Loading = skeleton. Unverified = marked placeholder — [—] — with note. Demo imagery from the v1 archive is a stand-in." />
       <div class="stat-row">
-        <StatBlock value="6" unit="disciplines" label="in-house capability" note="[PLACEHOLDER] — verify before launch" placeholder />
+        <StatBlock label="in-house capability" note="[PLACEHOLDER] — verify before launch" placeholder />
         <StatBlock loading label="projects delivered" />
-        <StatBlock value="14" label="years of practice" note="[PLACEHOLDER] — verify before launch" placeholder />
+        <StatBlock label="years of practice" note="[PLACEHOLDER] — verify before launch" placeholder />
       </div>
     </section>
 
@@ -466,7 +466,7 @@ const accItems = [
     border-radius: var(--radius-panel);
   }
   .motion-demo__box.is-animating {
-    animation: sg-enter 900ms var(--ease-out-soft);
+    animation: sg-enter var(--duration-scene) var(--ease-out-soft);
   }
   @keyframes sg-enter {
     0% { opacity: 0; transform: translateY(2.5rem) scale(0.94); }
@@ -521,7 +521,7 @@ const accItems = [
     width: 1rem; height: 1rem; border-radius: 50%;
     border: 1.5px solid color-mix(in oklab, var(--color-brass-300) 30%, transparent);
     border-top-color: var(--color-brass-300);
-    animation: sg-spin 0.7s var(--ease-linear) infinite;
+    animation: sg-spin var(--duration-loop-fast) var(--ease-linear) infinite;
   }
   @keyframes sg-spin { to { transform: rotate(360deg); } }
 

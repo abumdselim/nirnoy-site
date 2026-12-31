@@ -138,7 +138,7 @@ const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
     border-radius: 50%;
     border: 1.5px solid color-mix(in oklab, var(--color-brass-300) 30%, transparent);
     border-top-color: var(--color-brass-300);
-    animation: field-spin 0.7s var(--ease-linear) infinite;
+    animation: field-spin var(--duration-loop-fast) var(--ease-linear) infinite;
   }
   @keyframes field-spin { to { transform: rotate(360deg); } }
 </style>

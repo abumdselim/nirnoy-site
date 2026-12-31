@@ -151,21 +151,45 @@ const {
 
   /* state: loading */
   .pcard--loading .pcard__media { border-style: dashed; }
-  .pcard__shimmer, .pcard__skel-line {
+  /* skeletons: stripes on oversized pseudo-elements → transform-only loops */
+  .pcard__shimmer { position: absolute; inset: 0; overflow: hidden; }
+  .pcard__shimmer::before {
+    content: '';
+    position: absolute;
+    inset: -2px -70px;
     background:
       repeating-linear-gradient(
         -45deg,
         var(--color-surface-1) 0 12px,
         color-mix(in oklab, var(--color-surface-2) 60%, var(--color-surface-1)) 12px 24px
       );
-    animation: pcard-slide 1.2s var(--ease-linear) infinite;
+    animation: pcard-slide var(--duration-loop-slow) var(--ease-linear) infinite;
+    will-change: transform;
   }
-  .pcard__shimmer { position: absolute; inset: 0; }
   .pcard__skel { display: flex; flex-direction: column; gap: 0.6rem; padding-block-start: 0.2rem; }
-  .pcard__skel-line { display: block; height: 0.9rem; border-radius: var(--radius-hair); }
+  .pcard__skel-line {
+    position: relative;
+    display: block;
+    height: 0.9rem;
+    border-radius: var(--radius-hair);
+    overflow: hidden;
+  }
+  .pcard__skel-line::before {
+    content: '';
+    position: absolute;
+    inset: -2px -70px;
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        var(--color-surface-1) 0 12px,
+        color-mix(in oklab, var(--color-linen-50) 10%, var(--color-surface-1)) 12px 24px
+      );
+    animation: pcard-slide var(--duration-loop-slow) var(--ease-linear) infinite;
+    will-change: transform;
+  }
   .pcard__skel-line--title { width: 60%; }
   .pcard__skel-line--meta { width: 35%; height: 0.7rem; }
-  @keyframes pcard-slide { to { background-position: 34px 0; } }
+  @keyframes pcard-slide { to { transform: translateX(34px); } }
 
   /* state: empty */
   .pcard__empty {

@@ -103,7 +103,7 @@ const loadingLabel = loadingText ?? 'Working';
     border-radius: 50%;
     border: 1.5px solid color-mix(in oklab, currentColor 35%, transparent);
     border-top-color: currentColor;
-    animation: btn-spin 0.7s var(--ease-linear) infinite;
+    animation: btn-spin var(--duration-loop-fast) var(--ease-linear) infinite;
   }
   @keyframes btn-spin { to { transform: rotate(360deg); } }
 </style>

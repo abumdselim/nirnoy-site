@@ -15,11 +15,14 @@ const { tabs, active, idPrefix } = Astro.props;
 const selected = active ?? tabs.find((t) => !t.disabled)?.id;
 
 // Astro templates do not allow dynamic <slot name={...}>, so render each named
-// slot to HTML up front and inject with set:html.
-const panelHtml = new Map<string, string>();
-for (const t of tabs) {
-  panelHtml.set(t.id, Astro.slots.has(t.id) ? await Astro.slots.render(t.id) : '');
-}
+// slot to HTML up front and inject with set:html. (Operators like ?? inside
+// attribute expressions crash astro2tsx — keep templates operator-free.)
+const panels = await Promise.all(
+  tabs.map(async (t) => ({
+    id: t.id,
+    html: Astro.slots.has(t.id) ? await Astro.slots.render(t.id) : '',
+  }))
+);
 ---
 <div class="tabs" data-tabs>
   <div class="tabs__rail" role="tablist" aria-label={idPrefix}>
@@ -38,16 +41,17 @@ for (const t of tabs) {
       </button>
     ))}
   </div>
-  {tabs.map((t) => (
+  {panels.map((p) => (
     <div
       role="tabpanel"
-      id={`${idPrefix}-panel-${t.id}`}
-      class:list={['tabs__panel', selected === t.id && 'is-open']}
-      aria-labelledby={`${idPrefix}-tab-${t.id}`}
-      hidden={selected !== t.id}
-      data-panel={t.id}
+      id={`${idPrefix}-panel-${p.id}`}
+      class:list={['tabs__panel', selected === p.id && 'is-open']}
+      aria-labelledby={`${idPrefix}-tab-${p.id}`}
+      hidden={selected !== p.id}
+      tabindex="0"
+      data-panel={p.id}
     >
-      <div class="tabs__panel-body" set:html={panelHtml.get(t.id)} />
+      <div class="tabs__panel-body" set:html={p.html} />
     </div>
   ))}
 </div>

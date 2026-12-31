@@ -5,6 +5,7 @@
    No SaaS gradients. No decorative shadows.
    ============================================================ */
 @import "tailwindcss";
+@import "./fonts.css";
 
 @theme {
   /* ---------- COLOR · surfaces & text ----------
@@ -111,12 +112,16 @@
   --z-toast: 600;
 
   /* ---------- MOTION — purposeful, never decorative ----------
-     Durations: micro 75ms · fast 150 · base 300 · emphatic 500 · scene 900 */
+     Durations: micro 75ms · fast 150 · base 300 · emphatic 500 · scene 900
+     Loops (loading spinners/shimmers, the only permitted idle motion besides
+     ambient cinemagraphs): loop-fast 700ms · loop-slow 1200ms */
   --duration-micro: 75ms;
   --duration-fast: 150ms;
   --duration-base: 300ms;
   --duration-emphatic: 500ms;
   --duration-scene: 900ms;
+  --duration-loop-fast: 700ms;
+  --duration-loop-slow: 1200ms;
 
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);   /* entrances      */
   --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
@@ -147,6 +152,8 @@ body {
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
   -webkit-font-smoothing: antialiased;
+  /* notched displays: never let content under a safe-area inset */
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
 }
 ::selection { background: var(--color-brass-500); color: var(--color-ink-900); }
 :focus-visible {
@@ -155,3 +162,19 @@ body {
   border-radius: var(--radius-hair);
 }
 img, video { display: block; max-width: 100%; }
+
+/* ---------- TOUCH COMFORT LAYER ----------
+   WCAG 2.2 AA 2.5.8 minimum is 24px; Nirnoy holds interactive controls to
+   44px (thumb-grade) on coarse pointers. Class names are the stable public
+   API of the component library, so this layer is global by design. */
+@media (pointer: coarse) {
+  .btn,
+  .tabs__tab,
+  .acc__btn,
+  .modal__trigger,
+  .modal__close,
+  .pcard__go {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

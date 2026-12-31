@@ -19,14 +19,8 @@ const { title, description = 'Nirnoy — integrated design–build studio.', noi
     {noindex && <meta name="robots" content="noindex,nofollow" />}
     <meta name="theme-color" content="#101418" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <!-- Fonts via CDN for the styleguide phase; self-hosted WOFF2 subsets are a
-         tracked pending asset (CLAUDE.md §10) and replace these links in Phase 3. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..500&family=Archivo:wght@300..600&family=IBM+Plex+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Fonts are self-hosted WOFF2 subsets (src/styles/fonts.css → /fonts/);
+         no third-party requests, no render-blocking font CSS. -->
   </head>
   <body>
     <a
