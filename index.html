@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300;9..144,400;9..144,500&family=Archivo:wght@300;400;500;600&display=swap" rel="stylesheet">
+<noscript><style>#preloader{display:none}</style></noscript>
 <style>
 /* ============================================================
    NIRNOY — architecture & interior studio
@@ -442,6 +443,7 @@ footer.site{
 /* ---------- reveal defaults ---------- */
 [data-reveal]{opacity:0;transform:translateY(34px)}
 .no-js [data-reveal]{opacity:1;transform:none}
+.no-js #preloader{display:none}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
   [data-reveal]{opacity:1!important;transform:none!important}
@@ -767,6 +769,15 @@ footer.site{
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script>
+/* fail-safe: no matter what fails (slow CDN, a JS error mid-boot),
+   the content is always reachable within 6s and the preloader cannot trap it */
+window.__nirnoyReady = false;
+setTimeout(function(){
+  var pl = document.getElementById('preloader');
+  if(pl){ pl.remove(); document.body.style.overflow=''; }
+  if(!window.__nirnoyReady){ document.body.classList.add('no-js'); }
+}, 6000);
+
 /* fallback loader: if CDN blocked, pull local copies */
 (function(){
   function need(cb){ var ok=!!(window.gsap&&window.ScrollTrigger&&window.Lenis); if(ok)cb(); else{var n=0;
@@ -978,6 +989,7 @@ function boot(){
   /* ---------- resize ---------- */
   window.addEventListener('resize',ScrollTrigger.refresh);
   ScrollTrigger.refresh();
+  window.__nirnoyReady = true;
 }
 </script>
 </body>
