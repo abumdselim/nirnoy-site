@@ -2,7 +2,7 @@
 
 Living decision log for the Nirnoy platform. Every agent working on this repo reads this file first and treats it as the source of truth. Update it when a decision changes; never contradict it silently.
 
-**Status:** Phase 1 complete (audit + architecture). Stack, positioning, language scope and primary CTA are DECIDED (below); remaining proposals marked `[PROPOSED]` take effect only after user approval. Remaining open questions — see §11.
+**Status:** Phase 2 (design system + /styleguide) BUILT on branch `v2` — awaiting review. Phase 1 decisions locked below. `main` still serves the v1 demo at nirnoy.mishu.dev; v2 deploys only as preview (`nirnoy-v2` Pages project) until approved.
 
 ---
 
@@ -202,3 +202,17 @@ All media regeneration scripts live in `scripts/` — nothing is hand-tuned; eve
 ---
 
 *Phase 1 ends here. Awaiting explicit approval of this document to begin Phase 2 (design system + /styleguide). No design system, no pages, no code until then.*
+
+---
+
+## 12. Phase 2 build log (2026-12-31, branch `v2`)
+
+**Built:** Astro 5 + TS + Tailwind v4 scaffold at repo root; `src/styles/tokens.css` single-source tokens (color, typography, spacing, radius, shadow, z-index, motion duration/easing); BaseLayout (skip link, fonts, noindex support); components in `src/components/ui/`: Button, Input (+textarea/select), SectionHeader, ProjectCard, StatBlock, Tabs, Accordion, Modal, MediaFrame, Breadcrumbs — each with documented hover/focus/active/disabled/loading/empty states; `/styleguide` route (noindex) renders the full system with placeholder policy enforced.
+
+**Verified:** `astro build` clean (2 pages); headless browser — zero console errors, no horizontal overflow at 1440px; tabs (roving tabindex, arrows), accordion (aria-expanded), modal (`<dialog>` opens, Escape closes) all pass interaction tests; vision QA top 9/10, components 8/10 (contrast notes fixed: ghost button, swatch notes, stat skeleton). Astro dynamic named slots were worked around via `Astro.slots.render()` precompute (Tabs, Accordion).
+
+**Repo layout change:** v1 demo archived to `legacy-demo/` on `v2`; its media copied to `public/assets/`. `main` branch untouched — production deployment is the v1 root.
+
+**Preview deployment:** separate Pages project `nirnoy-v2` (does NOT touch production project `nirnoy`). Production swap happens only at Phase 4 approval.
+
+**Pending from review:** self-hosted WOFF2 (fonts via Google CDN this phase), real logo file, robots/sitemap (Phase 3 with per-page metadata).

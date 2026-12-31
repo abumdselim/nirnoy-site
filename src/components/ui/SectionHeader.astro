@@ -1,0 +1,72 @@
+---
+/* SectionHeader — eyebrow + display title + optional lead + right slot.
+   Alignment: start | between (lead left, aside right). */
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead?: string;
+  align?: 'start' | 'between';
+  aside?: string; /* renders right-aligned meta, e.g. counts */
+}
+const { eyebrow, title, lead, align = 'start', aside } = Astro.props;
+---
+<header class:list={['sec-head', `sec-head--${align}`]}>
+  <div class="sec-head__main">
+    <p class="eyebrow">
+      <span class="eyebrow__rule" aria-hidden="true"></span>{eyebrow}
+    </p>
+    <h2 class="sec-head__title">{title}</h2>
+    {lead && <p class="sec-head__lead">{lead}</p>}
+  </div>
+  {aside && <span class="sec-head__aside">{aside}</span>}
+</header>
+
+<style>
+  .sec-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-block-end: clamp(2rem, 5vh, 3.4rem);
+  }
+  .sec-head--start { justify-content: flex-start; }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: var(--text-eyebrow);
+    font-weight: 500;
+    letter-spacing: var(--text-eyebrow--letter-spacing);
+    text-transform: uppercase;
+    color: var(--color-accent-hi);
+  }
+  .eyebrow__rule { display: inline-block; width: 2.2rem; height: 1px; background: var(--color-accent); }
+
+  .sec-head__title {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: var(--text-display-3);
+    line-height: var(--text-display-3--line-height);
+    letter-spacing: -0.012em;
+    margin-block-start: 0.9rem;
+    max-width: 18ch;
+  }
+
+  .sec-head__lead {
+    margin-block-start: 1rem;
+    max-width: 44ch;
+    font-size: var(--text-body-lg);
+    line-height: var(--text-body-lg--line-height);
+    color: var(--color-fg-muted);
+  }
+
+  .sec-head__aside {
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: 0.12em;
+    color: var(--color-fg-faint);
+    padding-block-end: 0.4rem;
+  }
+</style>

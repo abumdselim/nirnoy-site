@@ -1,0 +1,113 @@
+---
+/* Modal — <dialog> based. Focus trapped, Escape closes, scrim click closes.
+   Slots: trigger (button label via props), content, and a loading body demo. */
+interface Props {
+  id: string;
+  triggerLabel: string;
+  title: string;
+}
+const { id, triggerLabel, title } = Astro.props;
+---
+<div data-modal>
+  <button class="modal__trigger" data-modal-trigger aria-haspopup="dialog">{triggerLabel}</button>
+  <dialog class="modal" id={id} aria-labelledby={`${id}-title`}>
+    <div class="modal__scrim" data-modal-close aria-hidden="true"></div>
+    <div class="modal__box" role="document">
+      <header class="modal__head">
+        <h2 class="modal__title" id={`${id}-title`}>{title}</h2>
+        <button class="modal__close" data-modal-close aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
+            <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </button>
+      </header>
+      <div class="modal__body"><slot /></div>
+    </div>
+  </dialog>
+</div>
+
+<style>
+  .modal__trigger {
+    font: inherit;
+    font-size: var(--text-meta);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-fg-muted);
+    background: none;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-full);
+    padding: 0.6rem 1.2rem;
+    cursor: pointer;
+    transition: color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+  }
+  .modal__trigger:hover { color: var(--color-accent-hi); border-color: var(--color-accent); }
+  .modal__trigger:focus-visible { outline: 2px solid var(--color-brass-300); outline-offset: 3px; }
+
+  .modal {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    max-width: min(36rem, 92vw);
+    width: 100%;
+  }
+  .modal::backdrop { background: color-mix(in oklab, var(--color-ink-950) 75%, transparent); backdrop-filter: blur(6px); }
+
+  .modal__box {
+    background: var(--color-surface-1);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-raise-2);
+    padding: 1.6rem;
+    animation: modal-in var(--duration-base) var(--ease-out-soft);
+  }
+  @keyframes modal-in {
+    from { opacity: 0; transform: translateY(14px) scale(0.985); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .modal__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block-end: 1rem;
+  }
+  .modal__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--text-title);
+    margin: 0;
+  }
+  .modal__close {
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--color-line-strong);
+    background: none;
+    color: var(--color-fg-muted);
+    cursor: pointer;
+    transition: color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+  }
+  .modal__close:hover { color: var(--color-ink-900); background: var(--color-accent-hi); border-color: var(--color-accent-hi); }
+  .modal__close:active { transform: scale(0.94); }
+  .modal__close:focus-visible { outline: 2px solid var(--color-brass-300); outline-offset: 3px; }
+
+  .modal__body { color: var(--color-fg-muted); font-size: var(--text-small); }
+  .modal__scrim { display: none; } /* ::backdrop handles scrim */
+</style>
+
+<script>
+  // dialog() handles Escape + focus trap natively (focus is confined to the dialog
+  // while open — browsers implement the trap). We add scrim + trigger wiring.
+  document.querySelectorAll<HTMLElement>('[data-modal]').forEach((root) => {
+    const dlg = root.querySelector('dialog')!;
+    const trigger = root.querySelector<HTMLButtonElement>('[data-modal-trigger]')!;
+    trigger.addEventListener('click', () => dlg.showModal());
+    dlg.addEventListener('click', (e) => {
+      // click on the dialog element itself = scrim area (box stops propagation)
+      if (e.target === dlg) dlg.close();
+    });
+  });
+</script>

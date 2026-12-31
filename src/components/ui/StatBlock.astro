@@ -1,0 +1,89 @@
+---
+/* StatBlock — value + label. Verified numbers only; otherwise placeholder.
+   States: default, loading (skeleton), empty (placeholder marker). */
+interface Props {
+  value?: string | number;
+  label: string;
+  unit?: string;
+  note?: string;
+  loading?: boolean;
+  placeholder?: boolean; /* data unverified — render marked placeholder */
+}
+const { value, label, unit, note, loading, placeholder } = Astro.props;
+---
+<div class:list={['stat', loading && 'stat--loading', placeholder && 'stat--placeholder']}>
+  <div class="stat__value">
+    {loading ? (
+      <span class="stat__skel" aria-hidden="true"></span>
+    ) : placeholder ? (
+      <span class="stat__placeholder-mark">[—]</span>
+    ) : (
+      <>
+        <bdi>{value}</bdi>{unit && <span class="stat__unit">{unit}</span>}
+      </>
+    )}
+  </div>
+  <p class="stat__label">{label}</p>
+  {note && <p class="stat__note">{note}</p>}
+</div>
+
+<style>
+  .stat { min-width: 7rem; }
+  .stat__value {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--text-display-3);
+    line-height: 1.1;
+    color: var(--color-fg);
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+  }
+  .stat__unit {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--color-accent-hi);
+    letter-spacing: 0.08em;
+  }
+  .stat__label {
+    margin-block-start: 0.35rem;
+    font-size: var(--text-meta);
+    letter-spacing: var(--text-meta--letter-spacing);
+    text-transform: uppercase;
+    color: var(--color-fg-faint);
+  }
+  .stat__note {
+    margin-block-start: 0.15rem;
+    font-size: var(--text-meta);
+    letter-spacing: 0.1em;
+    color: var(--color-linen-400);
+  }
+
+  /* state: loading */
+  .stat__skel {
+    display: block;
+    width: 4.5rem;
+    height: 2.2rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-hair);
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--color-surface-1) 0 12px,
+      color-mix(in oklab, var(--color-linen-50) 12%, var(--color-surface-1)) 12px 24px
+    );
+    animation: stat-slide 1.2s var(--ease-linear) infinite;
+  }
+  @keyframes stat-slide { to { background-position: 34px 0; } }
+
+  /* state: placeholder — data not verified, never invented */
+  .stat--placeholder .stat__value { color: var(--color-fg-faint); }
+  .stat__placeholder-mark {
+    font-family: var(--font-mono);
+    letter-spacing: 0.15em;
+    color: var(--color-accent-hi);
+    border: 1px dashed color-mix(in oklab, var(--color-brass-500) 55%, transparent);
+    border-radius: var(--radius-hair);
+    padding: 0.35rem 0.7rem;
+    font-size: 0.95rem;
+  }
+</style>

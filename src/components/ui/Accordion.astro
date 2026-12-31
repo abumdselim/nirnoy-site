@@ -1,0 +1,172 @@
+---
+/* Accordion — single-open, ARIA wired, disabled + loading item states. */
+interface Item {
+  id: string;
+  title: string;
+  disabled?: boolean;
+  loading?: boolean;
+}
+interface Props {
+  items: Item[];
+  idPrefix: string;
+}
+const { items, idPrefix } = Astro.props;
+
+// Dynamic <slot name={...}> is not allowed in Astro templates; pre-render.
+const itemHtml = new Map<string, string>();
+for (const it of items) {
+  itemHtml.set(it.id, Astro.slots.has(it.id) ? await Astro.slots.render(it.id) : '');
+}
+---
+<div class="acc" data-accordion>
+  {items.map((it, i) => (
+    <div
+      class:list={['acc__item', it.disabled && 'acc__item--disabled', it.loading && 'acc__item--loading']}
+    >
+      <h3 class="acc__heading">
+        <button
+          class="acc__btn"
+          id={`${idPrefix}-btn-${it.id}`}
+          aria-controls={`${idPrefix}-panel-${it.id}`}
+          aria-expanded="false"
+          disabled={it.disabled || it.loading}
+          data-acc-btn
+        >
+          <span class="acc__num">{String(i + 1).padStart(2, '0')}</span>
+          <span class="acc__title">{it.title}</span>
+          {it.loading && <span class="acc__spin" aria-hidden="true"></span>}
+          <span class="acc__chev" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none"><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="1.6"/></svg>
+          </span>
+        </button>
+      </h3>
+      <div
+        class="acc__panel"
+        id={`${idPrefix}-panel-${it.id}`}
+        role="region"
+        aria-labelledby={`${idPrefix}-btn-${it.id}`}
+        hidden
+        data-acc-panel
+      >
+        <div class="acc__body" set:html={itemHtml.get(it.id)} />
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .acc__item + .acc__item { border-block-start: 1px solid var(--color-line); }
+  .acc__btn {
+    display: grid;
+    grid-template-columns: 2.6rem 1fr auto auto;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    padding: 1.3rem 0.4rem;
+    background: none;
+    border: 0;
+    color: var(--color-fg);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+  .acc__btn:hover:not(:disabled) .acc__title { color: var(--color-accent-hi); }
+  .acc__btn:focus-visible { outline: 2px solid var(--color-brass-300); outline-offset: -2px; border-radius: var(--radius-hair); }
+  .acc__num {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--color-accent);
+    letter-spacing: 0.06em;
+  }
+  .acc__title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--text-title);
+    line-height: var(--text-title--line-height);
+    transition: color var(--duration-fast) var(--ease-out), transform var(--duration-base) var(--ease-out);
+  }
+  .acc__btn:hover:not(:disabled) .acc__title { transform: translateX(6px); }
+
+  .acc__chev {
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--color-line-strong);
+    color: var(--color-fg-muted);
+    transition:
+      transform var(--duration-base) var(--ease-out-soft),
+      background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+  .acc__btn[aria-expanded='true'] .acc__chev {
+    transform: rotate(45deg);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-ink-900);
+  }
+  .acc__btn[aria-expanded='true'] .acc__title { color: var(--color-accent-hi); }
+
+  .acc__panel {
+    /* measured height animation via grid-template-rows */
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--duration-base) var(--ease-out-soft);
+  }
+  .acc__panel[data-open='true'] { grid-template-rows: 1fr; }
+  .acc__panel[hidden] { display: block; }
+  .acc__panel[hidden][data-animating='false'] { display: none; }
+  .acc__body {
+    overflow: hidden;
+    padding-inline-start: 3.6rem;
+    padding-block-end: 1.4rem;
+    color: var(--color-fg-muted);
+    font-size: var(--text-small);
+    max-width: 52ch;
+  }
+
+  /* state: disabled */
+  .acc__item--disabled .acc__btn { opacity: 0.4; cursor: not-allowed; }
+  /* state: loading */
+  .acc__item--loading .acc__btn { cursor: progress; opacity: 0.65; }
+  .acc__spin {
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: 50%;
+    border: 1.5px solid color-mix(in oklab, var(--color-brass-300) 30%, transparent);
+    border-top-color: var(--color-brass-300);
+    animation: acc-spin 0.7s var(--ease-linear) infinite;
+  }
+  @keyframes acc-spin { to { transform: rotate(360deg); } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-accordion]').forEach((root) => {
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-acc-btn]')];
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const open = btn.getAttribute('aria-expanded') === 'true';
+        btns.forEach((b) => {
+          const panel = b.parentElement!.nextElementSibling as HTMLElement;
+          const wasOpen = b.getAttribute('aria-expanded') === 'true';
+          b.setAttribute('aria-expanded', 'false');
+          panel.dataset.open = 'false';
+          panel.dataset.animating = 'false';
+          if (wasOpen) {
+            // allow height collapse transition before hiding
+            setTimeout(() => { if (b.getAttribute('aria-expanded') !== 'true') panel.hidden = true; }, 310);
+          }
+        });
+        if (!open) {
+          const panel = btn.parentElement!.nextElementSibling as HTMLElement;
+          panel.hidden = false;
+          panel.dataset.open = 'true';
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+  });
+</script>

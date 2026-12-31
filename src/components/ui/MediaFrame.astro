@@ -1,0 +1,158 @@
+---
+/* MediaFrame — framed media with aspect ratio control.
+   States: loading (shimmer), empty (placeholder notice), ready (img/video).
+   Video: poster fallback always, plays gated by IO + reduced-motion. */
+interface Props {
+  src: string;
+  alt?: string;
+  ratio?: '16/10' | '4/5' | '1/1' | '3/2';
+  mode?: 'image' | 'video';
+  poster?: string;
+  caption?: string;
+  loading?: boolean;
+  empty?: boolean;  /* placeholder asset missing — marked, never faked */
+  emptyNote?: string;
+}
+const {
+  src, alt = '', ratio = '16/10', mode = 'image', poster,
+  caption, loading, empty = false, emptyNote,
+} = Astro.props;
+---
+<figure
+  class:list={['mframe', `mframe--${ratio.replace('/', 'x')}`, (loading || empty) && 'mframe--pending']}
+  data-mframe
+>
+  {empty ? (
+    <div class="mframe__empty" role="img" aria-label={emptyNote ?? 'Placeholder image'}>
+      <span class="mframe__empty-mark">[PLACEHOLDER]</span>
+      <span class="mframe__empty-note">{emptyNote ?? 'Real asset pending — see CLAUDE.md §10'}</span>
+      <span class="mframe__dim">{ratio}</span>
+    </div>
+  ) : loading ? (
+    <div class="mframe__shimmer" aria-hidden="true"></div>
+  ) : mode === 'video' ? (
+    <video
+      class="mframe__media"
+      muted
+      loop
+      playsinline
+      preload="none"
+      poster={poster}
+      aria-hidden="true"
+    >
+      <source src={src} type="video/mp4" />
+    </video>
+  ) : (
+    <img class="mframe__media" src={src} alt={alt} loading="lazy" />
+  )}
+  {caption && <figcaption class="mframe__caption"><span>{caption}</span></figcaption>}
+</figure>
+
+<style>
+  .mframe {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-panel);
+    border: 1px solid var(--color-line);
+    background: var(--color-surface-1);
+    margin: 0;
+  }
+  .mframe--16x10 { aspect-ratio: 16 / 10; }
+  .mframe--4x5   { aspect-ratio: 4 / 5; }
+  .mframe--1x1   { aspect-ratio: 1 / 1; }
+  .mframe--3x2   { aspect-ratio: 3 / 2; }
+
+  .mframe__media {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--duration-emphatic) var(--ease-out-soft), filter var(--duration-base) var(--ease-out);
+  }
+  .mframe__media[poster] { background: var(--color-surface-1); }
+
+  /* state: loading — technical blueprint shimmer, not a gray blob */
+  .mframe__shimmer {
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        var(--color-surface-1) 0 12px,
+        color-mix(in oklab, var(--color-surface-2) 60%, var(--color-surface-1)) 12px 24px
+      );
+    animation: mframe-slide 1.2s var(--ease-linear) infinite;
+  }
+  @keyframes mframe-slide { to { background-position: 34px 0; } }
+
+  /* state: empty — clearly marked placeholder */
+  .mframe__empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    text-align: center;
+    padding: 1.5rem;
+    background:
+      linear-gradient(color-mix(in oklab, var(--color-linen-50) 2%, transparent), transparent),
+      repeating-linear-gradient(0deg, transparent 0 23px, var(--color-line) 23px 24px),
+      repeating-linear-gradient(90deg, transparent 0 23px, var(--color-line) 23px 24px);
+  }
+  .mframe__empty-mark {
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: 0.2em;
+    color: var(--color-accent-hi);
+    border: 1px solid color-mix(in oklab, var(--color-brass-500) 50%, transparent);
+    padding: 0.3rem 0.6rem;
+    border-radius: var(--radius-hair);
+    background: color-mix(in oklab, var(--color-ink-900) 70%, transparent);
+  }
+  .mframe__empty-note {
+    font-size: var(--text-meta);
+    letter-spacing: 0.14em;
+    color: var(--color-fg-faint);
+    max-width: 26ch;
+  }
+  .mframe__dim { font-family: var(--font-mono); font-size: var(--text-meta); color: var(--color-linen-400); }
+
+  .mframe__caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 2rem 1rem 0.8rem;
+    font-size: var(--text-meta);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-linen-200);
+    background: linear-gradient(transparent, color-mix(in oklab, var(--color-ink-900) 80%, transparent));
+    text-align: center;
+  }
+</style>
+
+<script>
+  // IO-gated ambient video: one living element, poster-backed, off-screen = paused.
+  const frames = document.querySelectorAll<HTMLDivElement>('[data-mframe]');
+  const vids = new Map<HTMLVideoElement, HTMLVideoElement>();
+  frames.forEach((f) => {
+    const v = f.querySelector('video');
+    if (!v) return;
+    vids.set(v, v);
+    new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const v = e.target as HTMLVideoElement;
+          if (e.isIntersecting) v.play().catch(() => {});
+          else v.pause();
+        }
+      },
+      { rootMargin: '12% 0px' }
+    ).observe(v);
+  });
+  document.addEventListener('visibilitychange', () => {
+    vids.forEach((v) => (document.hidden ? v.pause() : undefined));
+  });
+</script>

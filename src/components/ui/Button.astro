@@ -1,0 +1,109 @@
+---
+/* Button — variants primary | outline | ghost; sizes sm | md | lg
+   States: default hover focus-visible active disabled loading (aria-busy) */
+interface Props {
+  variant?: 'primary' | 'outline' | 'ghost';
+  size?: 'sm' | 'md' | 'lg';
+  type?: 'button' | 'submit';
+  disabled?: boolean;
+  loading?: boolean;
+  loadingText?: string;
+  class?: string;
+  onclick?: string;
+  ariaLabel?: string;
+}
+const {
+  variant = 'primary', size = 'md', type = 'button',
+  disabled = false, loading = false, loadingText,
+  class: className = '', onclick, ariaLabel,
+} = Astro.props;
+const isDisabled = disabled || loading;
+const loadingLabel = loadingText ?? 'Working';
+---
+<button
+  type={type}
+  class:list={['btn', `btn--${variant}`, `btn--${size}`, className]}
+  disabled={isDisabled}
+  aria-busy={loading || undefined}
+  aria-label={ariaLabel}
+  data-onclick={onclick}
+>
+  {loading && <span class="btn__spinner" aria-hidden="true"></span>}
+  <span class="btn__label">{loading ? loadingLabel : <slot />}</span>
+</button>
+
+<style>
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    font-family: var(--font-ui);
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    border-radius: var(--radius-full);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      opacity var(--duration-fast) var(--ease-out);
+    /* focus ring via global :focus-visible plus an inner offset for filled buttons */
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--color-brass-300);
+    outline-offset: 3px;
+  }
+
+  .btn--sm { font-size: 0.62rem; padding: 0.6rem 1.1rem; }
+  .btn--md { font-size: 0.7rem;  padding: 0.85rem 1.6rem; }
+  .btn--lg { font-size: 0.74rem; padding: 1.05rem 2.2rem; }
+
+  /* variant: primary — brass, corporate-luxury */
+  .btn--primary {
+    background: linear-gradient(120deg, var(--color-brass-500), var(--color-brass-400));
+    color: var(--color-ink-900);
+  }
+  .btn--primary:hover:not(:disabled) { background: linear-gradient(120deg, var(--color-brass-400), var(--color-brass-300)); }
+  .btn--primary:active:not(:disabled) { background: var(--color-brass-600); transform: scale(0.98); }
+
+  /* variant: outline — hairline technical */
+  .btn--outline {
+    background: transparent;
+    color: var(--color-accent-hi);
+    border-color: color-mix(in oklab, var(--color-brass-500) 55%, transparent);
+  }
+  .btn--outline:hover:not(:disabled) { color: var(--color-brass-300); border-color: var(--color-brass-400); }
+  .btn--outline:active:not(:disabled) { transform: scale(0.98); }
+
+  /* variant: ghost */
+  .btn--ghost {
+    background: transparent;
+    color: var(--color-linen-100);
+    border-color: var(--color-line-strong);
+  }
+  .btn--ghost:hover:not(:disabled) { color: var(--color-fg); background: color-mix(in oklab, var(--color-linen-50) 8%, transparent); border-color: color-mix(in oklab, var(--color-linen-50) 32%, transparent); }
+  .btn--ghost:active:not(:disabled) { transform: scale(0.98); }
+
+  /* state: disabled */
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* state: loading */
+  .btn[aria-busy='true'] { cursor: progress; }
+  .btn__spinner {
+    width: 0.9em;
+    height: 0.9em;
+    border-radius: 50%;
+    border: 1.5px solid color-mix(in oklab, currentColor 35%, transparent);
+    border-top-color: currentColor;
+    animation: btn-spin 0.7s var(--ease-linear) infinite;
+  }
+  @keyframes btn-spin { to { transform: rotate(360deg); } }
+</style>

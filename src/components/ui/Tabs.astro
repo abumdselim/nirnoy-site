@@ -1,0 +1,130 @@
+---
+/* Tabs — keyboard accessible (arrows, Home/End), ARIA wired.
+   States: default, hover, focus, active (selected), disabled. */
+interface Tab {
+  id: string;
+  label: string;
+  disabled?: boolean;
+}
+interface Props {
+  tabs: Tab[];
+  active?: string;
+  idPrefix: string;
+}
+const { tabs, active, idPrefix } = Astro.props;
+const selected = active ?? tabs.find((t) => !t.disabled)?.id;
+
+// Astro templates do not allow dynamic <slot name={...}>, so render each named
+// slot to HTML up front and inject with set:html.
+const panelHtml = new Map<string, string>();
+for (const t of tabs) {
+  panelHtml.set(t.id, Astro.slots.has(t.id) ? await Astro.slots.render(t.id) : '');
+}
+---
+<div class="tabs" data-tabs>
+  <div class="tabs__rail" role="tablist" aria-label={idPrefix}>
+    {tabs.map((t) => (
+      <button
+        role="tab"
+        id={`${idPrefix}-tab-${t.id}`}
+        class:list={['tabs__tab', selected === t.id && 'is-active']}
+        aria-selected={selected === t.id ? 'true' : 'false'}
+        aria-controls={`${idPrefix}-panel-${t.id}`}
+        tabindex={selected === t.id ? 0 : -1}
+        disabled={t.disabled}
+        data-tab={t.id}
+      >
+        {t.label}
+      </button>
+    ))}
+  </div>
+  {tabs.map((t) => (
+    <div
+      role="tabpanel"
+      id={`${idPrefix}-panel-${t.id}`}
+      class:list={['tabs__panel', selected === t.id && 'is-open']}
+      aria-labelledby={`${idPrefix}-tab-${t.id}`}
+      hidden={selected !== t.id}
+      data-panel={t.id}
+    >
+      <div class="tabs__panel-body" set:html={panelHtml.get(t.id)} />
+    </div>
+  ))}
+</div>
+
+<style>
+  .tabs__rail {
+    display: flex;
+    gap: 0.25rem;
+    border-block-end: 1px solid var(--color-line);
+    margin-block-end: 1.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs__tab {
+    position: relative;
+    font-family: var(--font-ui);
+    font-size: var(--text-meta);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-fg-faint);
+    background: none;
+    border: 0;
+    padding: 0.85rem 1.2rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+  .tabs__tab::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -1px;
+    width: 0;
+    height: 2px;
+    background: var(--color-accent-hi);
+    transform: translateX(-50%);
+    transition: width var(--duration-base) var(--ease-out-soft);
+  }
+  .tabs__tab:hover:not(:disabled) { color: var(--color-fg); }
+  .tabs__tab:focus-visible { outline: 2px solid var(--color-brass-300); outline-offset: -2px; border-radius: var(--radius-hair); }
+  .tabs__tab.is-active { color: var(--color-accent-hi); }
+  .tabs__tab.is-active::after { width: calc(100% - 2.4rem); }
+  .tabs__tab:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .tabs__panel { padding-block: 0.5rem; }
+  .tabs__panel[hidden] { display: none; }
+  .tabs__panel:focus-visible { outline: 1px dashed var(--color-brass-300); outline-offset: 8px; border-radius: var(--radius-hair); }
+</style>
+
+<script>
+  // Accessible tab behavior: arrows, Home/End, roving tabindex.
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (tab: HTMLButtonElement) => {
+      tabs.forEach((t) => {
+        const active = t === tab;
+        t.setAttribute('aria-selected', String(active));
+        t.tabIndex = active ? 0 : -1;
+        t.classList.toggle('is-active', active);
+        const panel = root.querySelector<HTMLElement>(`[data-panel="${t.dataset.tab}"]`)!;
+        panel.hidden = !active;
+        panel.classList.toggle('is-open', active);
+      });
+    };
+    tabs.forEach((t) => t.addEventListener('click', () => select(t)));
+    root.addEventListener('keydown', (e) => {
+      const current = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+      const enable = tabs.map((t, i) => ({ t, i })).filter(({ t }) => !t.disabled);
+      const move = (dir: number) => {
+        const list = dir > 0 ? enable : [...enable].reverse();
+        const next = list.find(({ i }) => (dir > 0 ? i > current : i < current)) ?? list[0];
+        if (next) { select(next.t); next.t.focus(); }
+      };
+      if (e.key === 'ArrowRight') { e.preventDefault(); move(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
+      if (e.key === 'Home') { e.preventDefault(); const f = enable[0]; if (f) { select(f.t); f.t.focus(); } }
+      if (e.key === 'End') { e.preventDefault(); const l = enable[enable.length - 1]; if (l) { select(l.t); l.t.focus(); } }
+    });
+  });
+</script>

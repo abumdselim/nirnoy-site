@@ -1,0 +1,536 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+import Input from '../components/ui/Input.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import ProjectCard from '../components/ui/ProjectCard.astro';
+import StatBlock from '../components/ui/StatBlock.astro';
+import Tabs from '../components/ui/Tabs.astro';
+import Accordion from '../components/ui/Accordion.astro';
+import Modal from '../components/ui/Modal.astro';
+import MediaFrame from '../components/ui/MediaFrame.astro';
+import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
+
+const colors = [
+  { group: 'Ink (surfaces)', tokens: [
+    ['ink-950', '#0a0d10', 'cinema bars'],
+    ['ink-900', '#101418', 'page background'],
+    ['ink-800', '#171d24', 'raised surface 1'],
+    ['ink-700', '#1e2731', 'raised surface 2'],
+    ['ink-600', '#2a333e', 'controls / borders'],
+    ['ink-500', '#3a4756', 'line work (light)'],
+  ]},
+  { group: 'Linen (text on ink)', tokens: [
+    ['linen-50', '#efeae2', 'primary text · 15.0:1'],
+    ['linen-100', '#e5dfd5', 'headings alt'],
+    ['linen-200', '#cbc4b8', 'secondary text · 9.0:1'],
+    ['linen-300', '#b9b2a6', 'muted text · AA+'],
+    ['linen-400', '#8e8578', 'faint meta — decorative'],
+  ]},
+  { group: 'Clay', tokens: [
+    ['clay-300', '#c8b9a8', 'warm tags / borders'],
+    ['clay-400', '#a99985', 'warm muted'],
+  ]},
+  { group: 'Brass (accent)', tokens: [
+    ['brass-300', '#e9c77f', 'highlight · 11.3:1'],
+    ['brass-400', '#d4ac6c', 'button gradient end'],
+    ['brass-500', '#b98d4f', 'primary action · 6.1:1'],
+    ['brass-600', '#9a7440', 'pressed state'],
+  ]},
+  { group: 'Sage', tokens: [
+    ['sage-500', '#7e8f7a', 'verified / success'],
+    ['sage-600', '#5e6e5b', 'pressed sage'],
+  ]},
+  { group: 'Status (muted)', tokens: [
+    ['info-400', '#7a9cc4', 'informational'],
+    ['success-400', '#7e9f77', 'confirmed'],
+    ['warning-400', '#c9a25a', 'caution'],
+    ['danger-400', '#c1765f', 'error'],
+  ]},
+];
+
+const typeSpecimens = [
+  ['display-1', 'Fraunces Light', 'Architecture is frozen music', 'clamp(2.75rem, 6vw, 5rem)'],
+  ['display-2', 'Fraunces Light', 'Spaces that outlive trends', 'clamp(2.25rem, 4.6vw, 3.5rem)'],
+  ['display-3', 'Fraunces Light', 'Drawn, tested, then built', 'clamp(1.75rem, 3.2vw, 2.5rem)'],
+  ['title', 'Fraunces Regular', 'The Galley House', '1.5rem'],
+  ['body-lg', 'Archivo Regular', 'Nirnoy is an integrated design–build studio. This paragraph demonstrates long-form body copy at the larger size, with generous line height for editorial reading.', '1.125rem'],
+  ['body', 'Archivo Regular', 'The studio works at the intersection of architecture, engineering and construction. This is the default body size used across all internal pages.', '1rem'],
+  ['small', 'Archivo Regular', 'Gulshan · 4,200 sqft · 2025 — supporting meta for cards and tables.', '0.875rem'],
+  ['eyebrow', 'Archivo Medium', 'SELECTED WORK', '0.72rem / 0.42em tracking'],
+  ['meta', 'Archivo Regular', 'PHASE 01 — LISTEN & SURVEY', '0.68rem / 0.2em tracking'],
+  ['mono-note', 'IBM Plex Mono', 'structural grid · module 600×600', '0.78rem'],
+];
+
+const spacingSteps = [4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 160];
+
+const tabs = [
+  { id: 'arch', label: 'Architecture' },
+  { id: 'int', label: 'Interior' },
+  { id: 'eng', label: 'Engineering', disabled: true },
+  { id: 'pm', label: 'Project Mgmt' },
+];
+
+const accItems = [
+  { id: 'scope', title: 'Scope of services' },
+  { id: 'fees', title: 'Fee structure' },
+  { id: 'terms', title: 'Terms of engagement', disabled: true },
+  { id: 'load', title: 'Site survey loading…', loading: true },
+];
+---
+<BaseLayout title="Nirnoy — Design System (Styleguide)" noindex>
+  <main id="main" class="page">
+    <!-- ============ intro ============ -->
+    <section class="hero">
+      <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span>design system · phase 2</p>
+      <h1 class="hero__title">The Nirnoy<br><em>design language</em></h1>
+      <p class="hero__lead">
+        Tokens and components for the Nirnoy platform. Architectural, editorial, precise —
+        generous whitespace, strong type hierarchy, fine technical line work.
+        Every interactive state is documented. Motion is purposeful, never decoration.
+      </p>
+      <p class="hero__note">Internal reference · <code>noindex</code> · placeholder policy enforced throughout</p>
+    </section>
+
+    <!-- ============ 01 color ============ -->
+    <section class="sec" aria-labelledby="sg-color">
+      <SectionHeader eyebrow="Tokens 01" title="Color" lead="Scales for ink surfaces, linen text, clay neutrals, brass accents and muted status. Contrast ratios measured against ink-900. Semantic aliases in tokens.css are the only permitted references in components." />
+      {colors.map((g) => (
+        <div class="swatch-group">
+          <h3 class="swatch-group__name">{g.group}</h3>
+          <div class="swatch-grid">
+            {g.tokens.map(([name, hex, note]) => (
+              <div class="swatch">
+                <span class="swatch__chip" style={`background:${hex}`} aria-hidden="true"></span>
+                <span class="swatch__name">{name}</span>
+                <span class="swatch__hex">{hex}</span>
+                <span class="swatch__note">{note}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </section>
+
+    <!-- ============ 02 typography ============ -->
+    <section class="sec" aria-labelledby="sg-type">
+      <SectionHeader eyebrow="Tokens 02" title="Typography" lead="Fraunces for display (light, editorial), Archivo for UI and body, IBM Plex Mono for technical annotation. Latin-only scope per CLAUDE.md §8. Self-hosted WOFF2 subsets pending (CLAUDE.md §10)." />
+      <div class="spec-table">
+        {typeSpecimens.map(([token, face, sample, size]) => (
+          <div class="spec-row">
+            <span class="spec-row__token">{token}</span>
+            <span class="spec-row__face">{face}</span>
+            <span class:list={['spec-row__sample', `sg-${token}`]} >{sample}</span>
+            <span class="spec-row__size">{size}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- ============ 03 spacing / radius / shadow / z ============ -->
+    <section class="sec" aria-labelledby="sg-space">
+      <SectionHeader eyebrow="Tokens 03" title="Spacing, radius, shadow, z-index" lead="4px base spacing scale. Radii restrained and architectural. Hairlines preferred over shadows. Z-index scale documented once — never ad-hoc." />
+      <div class="two-col">
+        <div class="token-panel">
+          <h3 class="token-panel__title">Spacing (px)</h3>
+          <div class="space-ruler">
+            {spacingSteps.map((s) => (
+              <span class="space-step" style={`width:${s}px`}><i style={`width:${s}px`}></i>{s}</span>
+            ))}
+          </div>
+        </div>
+        <div class="token-panel">
+          <h3 class="token-panel__title">Radius</h3>
+          <div class="radius-grid">
+            {[['none','0px'],['hair','2px'],['soft','6px'],['panel','12px'],['card','18px'],['full','999px']].map(([name, val]) => (
+              <span class="radius-demo" style={`border-radius:${val}`}>
+                <b>{name}</b><small>{val}</small>
+              </span>
+            ))}
+          </div>
+        </div>
+        <div class="token-panel">
+          <h3 class="token-panel__title">Shadow / elevation</h3>
+          <div class="shadow-grid">
+            <span class="shadow-demo" style="box-shadow:var(--shadow-raise-1)">raise-1</span>
+            <span class="shadow-demo" style="box-shadow:var(--shadow-raise-2)">raise-2</span>
+            <span class="shadow-demo shadow-demo--hair" style="box-shadow:var(--shadow-hair)">hair (preferred)</span>
+            <span class="shadow-demo" style="box-shadow:var(--shadow-focus)">focus ring</span>
+          </div>
+        </div>
+        <div class="token-panel">
+          <h3 class="token-panel__title">Z-index scale</h3>
+          <table class="z-table">
+            <tbody>
+              <tr><td>base</td><td>1</td></tr>
+              <tr><td>sticky</td><td>200</td></tr>
+              <tr><td>header</td><td>300</td></tr>
+              <tr><td>overlay</td><td>400</td></tr>
+              <tr><td>modal</td><td>500</td></tr>
+              <tr><td>toast</td><td>600</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 04 motion ============ -->
+    <section class="sec" aria-labelledby="sg-motion">
+      <SectionHeader eyebrow="Tokens 04" title="Motion" lead="Durations and easings are tokens, not per-component guesses. The demo box replays a representative state change (entrance + settle). All motion disables under prefers-reduced-motion." />
+      <div class="two-col">
+        <div class="token-panel">
+          <h3 class="token-panel__title">Duration / easing tokens</h3>
+          <table class="z-table">
+            <tbody>
+              <tr><td>micro</td><td>75ms</td><td>press feedback</td></tr>
+              <tr><td>fast</td><td>150ms</td><td>hover, color</td></tr>
+              <tr><td>base</td><td>300ms</td><td>panels, focus</td></tr>
+              <tr><td>emphatic</td><td>500ms</td><td>media scale</td></tr>
+              <tr><td>scene</td><td>900ms</td><td>section entrance</td></tr>
+              <tr><td>ease-out-soft</td><td colspan="2">cubic-bezier(.16,1,.3,1)</td></tr>
+              <tr><td>ease-in-out</td><td colspan="2">cubic-bezier(.65,0,.35,1)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="token-panel">
+          <h3 class="token-panel__title">Motion demo (state change)</h3>
+          <div class="motion-demo" data-motion-demo>
+            <div class="motion-demo__box" data-motion-box>A</div>
+          </div>
+          <button class="modal__trigger" data-motion-replay>Replay entrance</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 05 grid ============ -->
+    <section class="sec" aria-labelledby="sg-grid">
+      <SectionHeader eyebrow="Tokens 05" title="Grid" lead="12-column desktop, 8 tablet, 4 mobile. Max container 1280px with fluid gutters (1.25rem → 5rem). The overlay shows column rhythm." />
+      <div class="grid-demo" aria-hidden="true">
+        {Array.from({ length: 12 }).map(() => <span class="grid-demo__col"></span>)}
+      </div>
+    </section>
+
+    <!-- ============ 06 buttons ============ -->
+    <section class="sec" aria-labelledby="sg-buttons">
+      <SectionHeader eyebrow="Component 01" title="Buttons" lead="primary · outline · ghost × sm · md · lg. State matrix: default, hover, focus-visible, active, disabled, loading (aria-busy)." />
+      <div class="state-grid">
+        {['primary','outline','ghost'].map((v) => (
+          <div class="state-row">
+            <span class="state-row__label">{v}</span>
+            <Button variant={v as any}>Book consultation</Button>
+            <Button variant={v as any} size="sm">small</Button>
+            <Button variant={v as any} size="lg">large</Button>
+            <Button variant={v as any} disabled>disabled</Button>
+            <Button variant={v as any} loading loadingText="Sending">loading</Button>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- ============ 07 inputs ============ -->
+    <section class="sec" aria-labelledby="sg-inputs">
+      <SectionHeader eyebrow="Component 02" title="Inputs" lead="Text, email, textarea, select. States: empty (hint), focus, error (aria-live pattern via role=alert), disabled, loading. Labels are always visible — no placeholder-as-label." />
+      <div class="input-grid">
+        <Input id="sg-name" label="Your name" placeholder="e.g. Tanjina Ahmed" hint="Empty state — guidance shown" autocomplete="name" />
+        <Input id="sg-mail" label="Email" type="email" placeholder="you@example.com" autocomplete="email" />
+        <Input id="sg-mail-err" label="Email (error state)" type="email" value="not-an-email" error="Enter a valid email address — e.g. name@studio.com" />
+        <Input id="sg-budget" label="Budget range (disabled)" placeholder="BDT 1.5–3 crore" disabled />
+        <Input id="sg-plot" label="Plot size (loading)" type="text" placeholder="Loading districts…" loading />
+        <Input id="sg-zone" label="City (select)" type="select" options={['Dhaka', 'Chattogram', 'Sylhet', 'Khulna']} />
+        <Input id="sg-brief" label="Project brief (textarea)" type="textarea" placeholder="A calm penthouse for a family of four…" hint="Empty state — describe intent, dimensions come later" />
+      </div>
+    </section>
+
+    <!-- ============ 08 section headers ============ -->
+    <section class="sec" aria-labelledby="sg-sec">
+      <SectionHeader eyebrow="Component 03" title="Section headers" lead="Eyebrow with hairline rule, Fraunces display title, optional lead, optional aside. Two alignments." />
+      <SectionHeader eyebrow="Selected work" title="Spaces that outlive trends" aside="[PLACEHOLDER] · 2019—2026" />
+    </section>
+
+    <!-- ============ 09 project cards ============ -->
+    <section class="sec" aria-labelledby="sg-cards">
+      <SectionHeader eyebrow="Component 04" title="Project cards" lead="Hover/focus: media breathes (scale 1.05), CTA reveals. Loading: blueprint shimmer. Empty: marked placeholder — real case studies pending client approval, never invented." />
+      <div class="card-grid">
+        <ProjectCard img="/assets/img/p1.jpg" tag="residential" title="Skyline Penthouse" meta="Gulshan · 4,200 sqft · [PLACEHOLDER]" index="01" href="#" />
+        <ProjectCard loading />
+        <ProjectCard empty emptyNote="Case study pending client approval" />
+        <ProjectCard img="/assets/img/p6.jpg" tag="interior" title="The Atrium House" meta="Baridhara · [PLACEHOLDER]" index="02" href="#" />
+      </div>
+    </section>
+
+    <!-- ============ 10 stats ============ -->
+    <section class="sec" aria-labelledby="sg-stats">
+      <SectionHeader eyebrow="Component 05" title="Stats" lead="Numbers only when verified. Loading = skeleton. Unverified = marked placeholder — [—] — with note. Demo imagery from the v1 archive is a stand-in." />
+      <div class="stat-row">
+        <StatBlock value="6" unit="disciplines" label="in-house capability" note="[PLACEHOLDER] — verify before launch" placeholder />
+        <StatBlock loading label="projects delivered" />
+        <StatBlock value="14" label="years of practice" note="[PLACEHOLDER] — verify before launch" placeholder />
+      </div>
+    </section>
+
+    <!-- ============ 11 tabs ============ -->
+    <section class="sec" aria-labelledby="sg-tabs">
+      <SectionHeader eyebrow="Component 06" title="Tabs" lead="Arrow keys, Home/End, roving tabindex. One disabled tab demonstrates the state. Panels are focusable when opened." />
+      <Tabs idPrefix="sgtabs" tabs={tabs}>
+        <Fragment slot="arch"><p class="demo-copy">Architecture scope: massing, façade studies, structural coordination, authority drawings.</p></Fragment>
+        <Fragment slot="int"><p class="demo-copy">Interior scope: material palettes, joinery details, lighting scenes, styling.</p></Fragment>
+        <Fragment slot="pm"><p class="demo-copy">Project management: scheduling, procurement, site supervision, handover documentation.</p></Fragment>
+      </Tabs>
+    </section>
+
+    <!-- ============ 12 accordion ============ -->
+    <section class="sec" aria-labelledby="sg-acc">
+      <SectionHeader eyebrow="Component 07" title="Accordion" lead="Single-open with measured height animation. Disabled and loading (spinner + aria-busy) item states shown." />
+      <Accordion idPrefix="sgacc" items={accItems}>
+        <Fragment slot="scope"><p>From concept design to authority approvals — [PLACEHOLDER: full scope text].</p></Fragment>
+        <Fragment slot="fees"><p>Milestone-based fee structure — [PLACEHOLDER: never state numbers without a verified source].</p></Fragment>
+        <Fragment slot="load"><p>Content unavailable while loading.</p></Fragment>
+      </Accordion>
+    </section>
+
+    <!-- ============ 13 modal ============ -->
+    <section class="sec" aria-labelledby="sg-modal">
+      <SectionHeader eyebrow="Component 08" title="Modal" lead="Native <dialog>: focus is trapped by the browser, Escape closes, scrim click closes. Loading body state shown inside." />
+      <div class="modal-row">
+        <Modal id="sg-modal-1" triggerLabel="Open consultation dialog" title="Book a consultation">
+          <p>Dialog body — the real form lands in Phase 6. Loading state demo below.</p>
+          <div class="modal-loading-demo" role="status" aria-busy="true">
+            <span class="acc__spin" style="--acc-spin: 1" aria-hidden="true"></span>
+            <span>Checking calendar availability…</span>
+          </div>
+        </Modal>
+      </div>
+    </section>
+
+    <!-- ============ 14 media frame ============ -->
+    <section class="sec" aria-labelledby="sg-media">
+      <SectionHeader eyebrow="Component 09" title="Media frame" lead="Aspect ratios 16/10, 4/5, 1/1, 3/2. Loading = blueprint shimmer. Empty = marked placeholder with dimensions. Video: poster fallback, IO-gated, paused off-screen." />
+      <div class="media-grid">
+        <MediaFrame src="/assets/img/p2.jpg" alt="Stone bath interior" ratio="4/5" caption="4/5 · image" />
+        <MediaFrame loading ratio="16/10" />
+        <MediaFrame empty ratio="1/1" emptyNote="Hero visual pending — 2560×1440 (CLAUDE.md §10)" />
+        <MediaFrame src="/assets/vid/hero-light.mp4" poster="/assets/vid/hero-light-poster.jpg" mode="video" ratio="16/10" caption="16/10 · ambient video" />
+      </div>
+    </section>
+
+    <!-- ============ 15 breadcrumbs ============ -->
+    <section class="sec" aria-labelledby="sg-crumbs">
+      <SectionHeader eyebrow="Component 10" title="Breadcrumbs" lead="Home / section / current, aria-current on the last item. Long trails collapse with an ellipsis." />
+      <div class="crumb-stack">
+        <Breadcrumbs trail={[{ label: 'Home', href: '#' }, { label: 'Projects', href: '#' }, { label: 'Skyline Penthouse' }]} />
+        <Breadcrumbs trail={[
+          { label: 'Home', href: '#' },
+          { label: 'Projects', href: '#' },
+          { label: '2025', href: '#' },
+          { label: 'Q3', href: '#' },
+          { label: 'Gulshan', href: '#' },
+          { label: 'Skyline Penthouse' },
+        ]} />
+      </div>
+    </section>
+
+    <!-- ============ footer note ============ -->
+    <footer class="sg-foot">
+      <p>Design system complete — Phase 2 gate. Awaiting review before site chrome (Phase 3).</p>
+      <p class="sg-foot__meta">Astro 5 · Tailwind v4 tokens · WCAG 2.2 AA targets · placeholder policy enforced</p>
+    </footer>
+  </main>
+</BaseLayout>
+
+<style>
+  .page { max-width: 1280px; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 5rem); }
+  .hero { padding-block: clamp(4rem, 10vh, 7rem) clamp(2rem, 5vh, 3rem); }
+  .hero__title {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: var(--text-display-1);
+    line-height: var(--text-display-1--line-height);
+    letter-spacing: var(--text-display-1--letter-spacing);
+    margin-block: 1.2rem 1.4rem;
+  }
+  .hero__title em { font-style: italic; color: var(--color-accent-hi); font-weight: 400; }
+  .hero__lead { max-width: 56ch; color: var(--color-fg-muted); font-size: var(--text-body-lg); line-height: var(--text-body-lg--line-height); }
+  .hero__note { margin-block-start: 1.6rem; font-family: var(--font-mono); font-size: var(--text-meta); letter-spacing: 0.14em; color: var(--color-linen-300); }
+  .hero__note code { color: var(--color-accent-hi); }
+
+  .sec { padding-block: clamp(2.5rem, 6vh, 4rem); border-block-start: 1px solid var(--color-line); }
+
+  /* color swatches */
+  .swatch-group { margin-block: 1.4rem; }
+  .swatch-group__name {
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-fg-faint);
+    margin-block-end: 0.7rem;
+  }
+  .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; }
+  .swatch {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+    padding: 0.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-soft);
+  }
+  .swatch__chip { width: 100%; height: 2.6rem; border-radius: var(--radius-hair); border: 1px solid var(--color-line); }
+  .swatch__name { font-size: var(--text-small); color: var(--color-fg); font-weight: 500; margin-block-start: 0.3rem; }
+  .swatch__hex { font-family: var(--font-mono); font-size: var(--text-meta); color: var(--color-fg-muted); }
+  .swatch__note { font-size: var(--text-meta); color: var(--color-linen-300); letter-spacing: 0.06em; }
+
+  /* type specimens */
+  .spec-row {
+    display: grid;
+    grid-template-columns: 7rem 10rem 1fr 9rem;
+    gap: 1rem;
+    align-items: baseline;
+    padding-block: 0.9rem;
+    border-block-start: 1px solid var(--color-line);
+  }
+  .spec-row__token, .spec-row__face, .spec-row__size {
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: 0.1em;
+    color: var(--color-fg-faint);
+  }
+  .spec-row__sample { color: var(--color-fg); }
+  .sg-display-1 { font-family: var(--font-display); font-weight: 300; font-size: var(--text-display-1); line-height: 1.05; }
+  .sg-display-2 { font-family: var(--font-display); font-weight: 300; font-size: var(--text-display-2); line-height: 1.1; }
+  .sg-display-3 { font-family: var(--font-display); font-weight: 300; font-size: var(--text-display-3); line-height: 1.15; }
+  .sg-title { font-family: var(--font-display); font-size: var(--text-title); }
+  .sg-body-lg { font-size: var(--text-body-lg); line-height: var(--text-body-lg--line-height); }
+  .sg-body { font-size: var(--text-body); line-height: var(--text-body--line-height); }
+  .sg-small { font-size: var(--text-small); }
+  .sg-eyebrow { font-size: var(--text-eyebrow); letter-spacing: var(--text-eyebrow--letter-spacing); text-transform: uppercase; font-weight: 500; color: var(--color-accent-hi); }
+  .sg-meta { font-size: var(--text-meta); letter-spacing: var(--text-meta--letter-spacing); text-transform: uppercase; }
+  .sg-mono-note { font-family: var(--font-mono); font-size: var(--text-mono-note); color: var(--color-accent-hi); }
+
+  /* token panels */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
+  .token-panel { border: 1px solid var(--color-line); border-radius: var(--radius-soft); padding: 1.2rem; }
+  .token-panel__title {
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-fg-faint);
+    margin-block-end: 1rem;
+  }
+  .space-ruler { display: flex; flex-direction: column; gap: 0.4rem; }
+  .space-step { display: flex; align-items: center; gap: 0.6rem; font-family: var(--font-mono); font-size: var(--text-meta); color: var(--color-fg-faint); }
+  .space-step i { display: block; height: 0.9rem; background: linear-gradient(90deg, var(--color-accent), var(--color-accent-hi)); border-radius: var(--radius-hair); }
+  .radius-grid { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  .radius-demo {
+    display: grid; place-items: center; gap: 0.1rem;
+    width: 5.4rem; height: 5.4rem;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-surface-2);
+    padding: 0.4rem;
+  }
+  .radius-demo b { font-size: var(--text-meta); color: var(--color-fg); }
+  .radius-demo small { font-family: var(--font-mono); font-size: 0.6rem; color: var(--color-linen-400); }
+  .shadow-grid { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+  .shadow-demo {
+    display: grid; place-items: center;
+    width: 7rem; height: 3.4rem;
+    border-radius: var(--radius-soft);
+    background: var(--color-surface-1);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    color: var(--color-fg-muted);
+  }
+  .shadow-demo--hair { border: 1px solid transparent; }
+  .z-table { width: 100%; border-collapse: collapse; }
+  .z-table td { padding: 0.45rem 0.6rem; border-block-end: 1px solid var(--color-line); font-family: var(--font-mono); font-size: var(--text-meta); color: var(--color-fg-muted); }
+  .z-table td:first-child { color: var(--color-accent-hi); }
+
+  /* motion demo */
+  .motion-demo { border: 1px dashed var(--color-line-strong); border-radius: var(--radius-soft); height: 8rem; display: grid; place-items: center; overflow: hidden; }
+  .motion-demo__box {
+    display: grid; place-items: center;
+    width: 4.5rem; height: 4.5rem;
+    background: linear-gradient(140deg, var(--color-brass-500), var(--color-brass-300));
+    color: var(--color-ink-900);
+    font-family: var(--font-display);
+    border-radius: var(--radius-panel);
+  }
+  .motion-demo__box.is-animating {
+    animation: sg-enter 900ms var(--ease-out-soft);
+  }
+  @keyframes sg-enter {
+    0% { opacity: 0; transform: translateY(2.5rem) scale(0.94); }
+    60% { opacity: 1; }
+    100% { opacity: 1; transform: none; }
+  }
+
+  /* grid demo */
+  .grid-demo {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: clamp(0.75rem, 1.6vw, 1.5rem);
+    padding: 1rem;
+    border: 1px dashed var(--color-line-strong);
+    border-radius: var(--radius-soft);
+    min-height: 7rem;
+  }
+  .grid-demo__col { background: color-mix(in oklab, var(--color-brass-500) 18%, transparent); border: 1px solid color-mix(in oklab, var(--color-brass-400) 40%, transparent); border-radius: var(--radius-hair); }
+
+  /* component demos */
+  .state-grid { display: grid; gap: 1.1rem; }
+  .state-row { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: center; padding-block: 0.5rem; }
+  .state-row__label {
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-accent-hi);
+    width: 5.5rem;
+    flex: none;
+  }
+  .input-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0.4rem 2rem; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
+  .stat-row { display: flex; flex-wrap: wrap; gap: clamp(2rem, 5vw, 4rem); padding-block: 1rem; }
+  .demo-copy { color: var(--color-fg-muted); font-size: var(--text-small); }
+  .modal-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.5rem; align-items: start; }
+  .crumb-stack { display: grid; gap: 1.1rem; }
+
+  .modal-loading-demo {
+    display: flex; align-items: center; gap: 0.7rem;
+    margin-block-start: 1rem;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-soft);
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: 0.12em;
+    color: var(--color-fg-faint);
+  }
+  .modal-loading-demo .acc__spin {
+    width: 1rem; height: 1rem; border-radius: 50%;
+    border: 1.5px solid color-mix(in oklab, var(--color-brass-300) 30%, transparent);
+    border-top-color: var(--color-brass-300);
+    animation: sg-spin 0.7s var(--ease-linear) infinite;
+  }
+  @keyframes sg-spin { to { transform: rotate(360deg); } }
+
+  .sg-foot { padding-block: 3rem 4rem; border-block-start: 1px solid var(--color-line); color: var(--color-fg-muted); font-size: var(--text-small); }
+  .sg-foot__meta { margin-block-start: 0.4rem; font-family: var(--font-mono); font-size: var(--text-meta); letter-spacing: 0.16em; color: var(--color-linen-400); text-transform: uppercase; }
+</style>
+
+<script>
+  // Motion demo replay — the one replayable motion on the page.
+  const demoBox = document.querySelector<HTMLElement>('[data-motion-box]')!;
+  const replay = document.querySelector<HTMLButtonElement>('[data-motion-replay]')!;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const play = () => {
+    if (reduced.matches) return;
+    demoBox.classList.remove('is-animating');
+    void demoBox.offsetWidth; // reflow to restart animation
+    demoBox.classList.add('is-animating');
+  };
+  replay.addEventListener('click', play);
+  play();
+</script>

@@ -1,0 +1,57 @@
+---
+/* Breadcrumbs — ARIA nav; current page marked aria-current; long trails collapse. */
+interface Props {
+  trail: { label: string; href?: string }[];
+  maxBeforeCollapse?: number;
+}
+const { trail, maxBeforeCollapse = 4 } = Astro.props;
+const collapse = trail.length > maxBeforeCollapse;
+const shown = collapse
+  ? [trail[0], { label: '…', href: undefined }, ...trail.slice(-2)]
+  : trail;
+---
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol class="crumbs__list">
+    {shown.map((c, i) => (
+      <li class="crumbs__item">
+        {c.href ? (
+          <a class="crumbs__link" href={c.href}>{c.label}</a>
+        ) : i === shown.length - 1 ? (
+          <span class="crumbs__current" aria-current="page">{c.label}</span>
+        ) : (
+          <span class="crumbs__gap" aria-hidden="true">…</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .crumbs__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .crumbs__item { display: flex; align-items: center; gap: 0.55rem; }
+  .crumbs__item:not(:last-child)::after {
+    content: '/';
+    color: var(--color-linen-400);
+  }
+  .crumbs__link {
+    color: var(--color-fg-faint);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+  .crumbs__link:hover { color: var(--color-accent-hi); }
+  .crumbs__link:focus-visible { outline: 2px solid var(--color-brass-300); outline-offset: 3px; border-radius: var(--radius-hair); }
+  .crumbs__current { color: var(--color-accent-hi); }
+  .crumbs__gap { color: var(--color-linen-400); }
+</style>

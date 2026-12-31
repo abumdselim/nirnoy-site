@@ -1,0 +1,157 @@
+/* ============================================================
+   NIRNOY design tokens — single source of truth
+   Art direction: architectural, editorial, precise.
+   Generous whitespace, strong hierarchy, fine technical lines.
+   No SaaS gradients. No decorative shadows.
+   ============================================================ */
+@import "tailwindcss";
+
+@theme {
+  /* ---------- COLOR · surfaces & text ----------
+     Palette derived from the v1 demo, checked for WCAG AA pairs
+     (ratios vs --color-bg noted in /styleguide). */
+  --color-ink-950: #0a0d10;   /* deepest surface (cinema bars)   */
+  --color-ink-900: #101418;   /* page background                */
+  --color-ink-800: #171d24;   /* raised surface 1                */
+  --color-ink-700: #1e2731;   /* raised surface 2                */
+  --color-ink-600: #2a333e;   /* border-strong / controls        */
+  --color-ink-500: #3a4756;   /* line work on light surfaces     */
+
+  --color-linen-50:  #efeae2;  /* primary text on ink            */
+  --color-linen-100: #e5dfd5; /* headings alt                    */
+  --color-linen-200: #cbc4b8; /* secondary text  (9.0:1 on ink-900) */
+  --color-linen-300: #b9b2a6; /* muted text     (AA large/AA+UI)  */
+  --color-linen-400: #8e8578; /* faint meta — decorative only    */
+
+  --color-clay-300: #c8b9a8;  /* warm neutral, tags/borders      */
+  --color-clay-400: #a99985;
+
+  --color-brass-300: #e9c77f; /* highlight text (11.3:1 on ink-900) */
+  --color-brass-400: #d4ac6c; /* primary button gradient end     */
+  --color-brass-500: #b98d4f; /* primary action, links (6.1:1)   */
+  --color-brass-600: #9a7440; /* pressed state                   */
+
+  --color-sage-500: #7e8f7a;  /* quiet success/verified          */
+  --color-sage-600: #5e6e5b;
+
+  /* status — muted, architectural; never saturated */
+  --color-info-400:    #7a9cc4;
+  --color-success-400: #7e9f77;
+  --color-warning-400: #c9a25a;
+  --color-danger-400:  #c1765f;
+
+  /* semantic aliases (use these in components, never raw scales) */
+  --color-bg: var(--color-ink-900);
+  --color-surface-1: var(--color-ink-800);
+  --color-surface-2: var(--color-ink-700);
+  --color-fg: var(--color-linen-50);
+  --color-fg-muted: var(--color-linen-200);
+  --color-fg-faint: var(--color-linen-300);
+  --color-accent: var(--color-brass-500);
+  --color-accent-hi: var(--color-brass-300);
+  --color-line: color-mix(in oklab, var(--color-linen-50) 12%, transparent);
+  --color-line-strong: color-mix(in oklab, var(--color-linen-50) 20%, transparent);
+
+  /* ---------- TYPOGRAPHY ----------
+     Latin only (decided). Bangla pair documented in CLAUDE.md §8 if ever needed. */
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-ui: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+
+  /* scale — fluid at display sizes, fixed below title */
+  --text-display-1: clamp(2.75rem, 6vw, 5rem);
+  --text-display-1--line-height: 1.05;
+  --text-display-1--letter-spacing: -0.015em;
+  --text-display-2: clamp(2.25rem, 4.6vw, 3.5rem);
+  --text-display-2--line-height: 1.1;
+  --text-display-2--letter-spacing: -0.012em;
+  --text-display-3: clamp(1.75rem, 3.2vw, 2.5rem);
+  --text-display-3--line-height: 1.15;
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.25;
+  --text-title--letter-spacing: 0.01em;
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.75;
+  --text-body: 1rem;
+  --text-body--line-height: 1.7;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.6;
+  --text-eyebrow: 0.72rem;
+  --text-eyebrow--line-height: 1.4;
+  --text-eyebrow--letter-spacing: 0.42em;
+  --text-meta: 0.68rem;
+  --text-meta--line-height: 1.5;
+  --text-meta--letter-spacing: 0.2em;
+  --text-mono-note: 0.78rem;
+  --text-mono-note--line-height: 1.6;
+
+  /* ---------- SPACING (4px base) ---------- */
+  --spacing: 0.25rem; /* utilities space-1..40 derive from this */
+
+  /* ---------- RADIUS — restrained, architectural ---------- */
+  --radius-none: 0px;
+  --radius-hair: 2px;    /* technical chips                  */
+  --radius-soft: 6px;    /* inputs                           */
+  --radius-panel: 12px;  /* framed media                     */
+  --radius-card: 18px;   /* editorial cards                  */
+  --radius-full: 999px; /* pills, avatars                   */
+
+  /* ---------- ELEVATION — prefer hairlines over shadows ---------- */
+  --shadow-hair: 0 0 0 1px var(--color-line);
+  --shadow-raise-1: 0 2px 10px rgb(0 0 0 / 0.35);
+  --shadow-raise-2: 0 14px 44px rgb(0 0 0 / 0.5);
+  --shadow-focus: 0 0 0 3px color-mix(in oklab, var(--color-brass-500) 45%, transparent);
+
+  /* ---------- Z-INDEX ---------- */
+  --z-base: 1;
+  --z-sticky: 200;
+  --z-header: 300;
+  --z-overlay: 400;
+  --z-modal: 500;
+  --z-toast: 600;
+
+  /* ---------- MOTION — purposeful, never decorative ----------
+     Durations: micro 75ms · fast 150 · base 300 · emphatic 500 · scene 900 */
+  --duration-micro: 75ms;
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
+  --duration-emphatic: 500ms;
+  --duration-scene: 900ms;
+
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);   /* entrances      */
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);    /* positional     */
+  --ease-linear: linear;                             /* marquees, scrub */
+}
+
+/* ---------- GLOBAL MOTION CONTRACT ----------
+   v2 rule: animation expresses a state change or spatial continuity only.
+   Ambient loops are the sole "idle" motion and must be pausable + poster-backed. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- BASE ---------- */
+html { color-scheme: dark; }
+body {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--color-brass-500); color: var(--color-ink-900); }
+:focus-visible {
+  outline: 2px solid var(--color-brass-300);
+  outline-offset: 3px;
+  border-radius: var(--radius-hair);
+}
+img, video { display: block; max-width: 100%; }
