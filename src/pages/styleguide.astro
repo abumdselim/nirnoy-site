@@ -11,57 +11,69 @@ import Modal from '../components/ui/Modal.astro';
 import MediaFrame from '../components/ui/MediaFrame.astro';
 import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
 
-const colors = [
-  { group: 'Ink (surfaces)', tokens: [
-    ['ink-950', '#0a0d10', 'cinema bars'],
-    ['ink-900', '#101418', 'page background'],
-    ['ink-800', '#171d24', 'raised surface 1'],
-    ['ink-700', '#1e2731', 'raised surface 2'],
-    ['ink-600', '#2a333e', 'controls / borders'],
-    ['ink-500', '#3a4756', 'line work (light)'],
+/* ── material library: measured contrast ratios (verified by tests/tokens.test.mjs) ── */
+const inkStrips = [
+  { name: 'ink-950', hex: '#0a0d10', note: 'cinema bars' },
+  { name: 'ink-900', hex: '#101418', note: 'page ground', ratio: '15.4:1' },
+  { name: 'ink-800', hex: '#171d24', note: 'raised surface 1' },
+  { name: 'ink-700', hex: '#1e2731', note: 'raised surface 2' },
+  { name: 'ink-600', hex: '#2a333e', note: 'controls / borders' },
+];
+const materialGroups = [
+  { family: 'Linen — gallery linen', text: 'light', strips: [
+    { name: 'linen-50', hex: '#efeae2', note: 'primary text', ratio: '15.4:1 AA' },
+    { name: 'linen-100', hex: '#e5dfd5', note: 'headings alt' },
+    { name: 'linen-200', hex: '#cbc4b8', note: 'secondary text', ratio: '10.7:1 AA' },
+    { name: 'linen-300', hex: '#b9b2a6', note: 'muted text', ratio: '8.8:1 AA' },
+    { name: 'linen-400', hex: '#8e8578', note: 'faint meta — decorative only', ratio: '5.1:1' },
   ]},
-  { group: 'Linen (text on ink)', tokens: [
-    ['linen-50', '#efeae2', 'primary text · 15.0:1'],
-    ['linen-100', '#e5dfd5', 'headings alt'],
-    ['linen-200', '#cbc4b8', 'secondary text · 9.0:1'],
-    ['linen-300', '#b9b2a6', 'muted text · AA+'],
-    ['linen-400', '#8e8578', 'faint meta — decorative'],
+  { family: 'Clay — warm travertine', text: 'dark', strips: [
+    { name: 'clay-300', hex: '#c8b9a8', note: 'warm tags / borders', ratio: '9.7:1 AA' },
+    { name: 'clay-400', hex: '#a99985', note: 'warm muted' },
   ]},
-  { group: 'Clay', tokens: [
-    ['clay-300', '#c8b9a8', 'warm tags / borders'],
-    ['clay-400', '#a99985', 'warm muted'],
+  { family: 'Brass — brushed brass', text: 'dark', strips: [
+    { name: 'brass-300', hex: '#e9c77f', note: 'highlight text', ratio: '11.4:1 AA' },
+    { name: 'brass-400', hex: '#d4ac6c', note: 'gradient end' },
+    { name: 'brass-500', hex: '#b98d4f', note: 'primary action', ratio: '6.2:1 AA' },
+    { name: 'brass-600', hex: '#9a7440', note: 'pressed state' },
   ]},
-  { group: 'Brass (accent)', tokens: [
-    ['brass-300', '#e9c77f', 'highlight · 11.3:1'],
-    ['brass-400', '#d4ac6c', 'button gradient end'],
-    ['brass-500', '#b98d4f', 'primary action · 6.1:1'],
-    ['brass-600', '#9a7440', 'pressed state'],
-  ]},
-  { group: 'Sage', tokens: [
-    ['sage-500', '#7e8f7a', 'verified / success'],
-    ['sage-600', '#5e6e5b', 'pressed sage'],
-  ]},
-  { group: 'Status (muted)', tokens: [
-    ['info-400', '#7a9cc4', 'informational'],
-    ['success-400', '#7e9f77', 'confirmed'],
-    ['warning-400', '#c9a25a', 'caution'],
-    ['danger-400', '#c1765f', 'error'],
+  { family: 'Sage & status — quiet signals', text: 'dark', strips: [
+    { name: 'sage-500', hex: '#7e8f7a', note: 'verified / success', ratio: '5.4:1 AA' },
+    { name: 'info-400', hex: '#7a9cc4', note: 'informational', ratio: '6.5:1 AA' },
+    { name: 'warning-400', hex: '#c9a25a', note: 'caution', ratio: '7.7:1 AA' },
+    { name: 'danger-400', hex: '#c1765f', note: 'error', ratio: '5.3:1 AA' },
   ]},
 ];
 
-const typeSpecimens = [
-  ['display-1', 'Fraunces Light', 'Architecture is frozen music', 'clamp(2.75rem, 6vw, 5rem)'],
-  ['display-2', 'Fraunces Light', 'Spaces that outlive trends', 'clamp(2.25rem, 4.6vw, 3.5rem)'],
-  ['display-3', 'Fraunces Light', 'Drawn, tested, then built', 'clamp(1.75rem, 3.2vw, 2.5rem)'],
-  ['title', 'Fraunces Regular', 'The Galley House', '1.5rem'],
-  ['body-lg', 'Archivo Regular', 'Nirnoy is an integrated design–build studio. This paragraph demonstrates long-form body copy at the larger size, with generous line height for editorial reading.', '1.125rem'],
-  ['body', 'Archivo Regular', 'The studio works at the intersection of architecture, engineering and construction. This is the default body size used across all internal pages.', '1rem'],
-  ['small', 'Archivo Regular', 'Gulshan · 4,200 sqft · 2025 — supporting meta for cards and tables.', '0.875rem'],
-  ['eyebrow', 'Archivo Medium', 'SELECTED WORK', '0.72rem / 0.42em tracking'],
-  ['meta', 'Archivo Regular', 'PHASE 01 — LISTEN & SURVEY', '0.68rem / 0.2em tracking'],
-  ['mono-note', 'IBM Plex Mono', 'structural grid · module 600×600', '0.78rem'],
+/* ── bezier curve plots: real control points, drawn as technical figures ── */
+const curves = [
+  { name: 'ease-out-soft', cb: [0.16, 1, 0.3, 1], use: 'entrances' },
+  { name: 'ease-out', cb: [0.33, 1, 0.68, 1], use: 'hover · colour' },
+  { name: 'ease-in-out', cb: [0.65, 0, 0.35, 1], use: 'positional' },
 ];
+const bez = (cb: number[]) => {
+  const [x1, y1, x2, y2] = cb;
+  const c1 = [20 + x1 * 160, 100 - y1 * 80];
+  const c2 = [20 + x2 * 160, 100 - y2 * 80];
+  return {
+    path: `M20 100 C ${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} 180 20`,
+    c1: c1.map((n) => n.toFixed(1)),
+    c2: c2.map((n) => n.toFixed(1)),
+  };
+};
+const curveFigures = curves.map((c) => ({ ...c, fig: bez(c.cb) }));
 
+const durations = [
+  { name: 'micro', ms: 75, use: 'press' },
+  { name: 'fast', ms: 150, use: 'hover · colour' },
+  { name: 'base', ms: 300, use: 'panels · focus' },
+  { name: 'emphatic', ms: 500, use: 'media scale' },
+  { name: 'scene', ms: 900, use: 'section entrance' },
+];
+const loops = [
+  { name: 'loop-fast', ms: 700, use: 'spinners' },
+  { name: 'loop-slow', ms: 1200, use: 'shimmer' },
+];
 const spacingSteps = [4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 160];
 
 const tabs = [
@@ -70,444 +82,926 @@ const tabs = [
   { id: 'eng', label: 'Engineering', disabled: true },
   { id: 'pm', label: 'Project Mgmt' },
 ];
-
 const accItems = [
   { id: 'scope', title: 'Scope of services' },
   { id: 'fees', title: 'Fee structure' },
   { id: 'terms', title: 'Terms of engagement', disabled: true },
   { id: 'load', title: 'Site survey loading…', loading: true },
 ];
+const zLayers = ['base 1', 'sticky 200', 'header 300', 'overlay 400', 'modal 500', 'toast 600'];
+const buttonVariants: Array<'primary' | 'outline' | 'ghost'> = ['primary', 'outline', 'ghost'];
 ---
-<BaseLayout title="Nirnoy — Design System (Styleguide)" noindex>
-  <main id="main" class="page">
-    <!-- ============ intro ============ -->
-    <section class="hero">
-      <p class="eyebrow"><span class="eyebrow__rule" aria-hidden="true"></span>design system · phase 2</p>
-      <h1 class="hero__title">The Nirnoy<br><em>design language</em></h1>
-      <p class="hero__lead">
-        Tokens and components for the Nirnoy platform. Architectural, editorial, precise —
-        generous whitespace, strong type hierarchy, fine technical line work.
-        Every interactive state is documented. Motion is purposeful, never decoration.
+<BaseLayout title="Nirnoy — Design Language" noindex>
+  <main id="main" class="sheet">
+    <span class="reg reg--tl" aria-hidden="true"></span>
+    <span class="reg reg--tr" aria-hidden="true"></span>
+    <span class="reg reg--bl" aria-hidden="true"></span>
+    <span class="reg reg--br" aria-hidden="true"></span>
+
+    <!-- ══════════ MASTHEAD ══════════ -->
+    <header class="mast">
+      <p class="mast__kicker">nirnoy · design language · internal reference · noindex</p>
+      <h1 class="mast__title">The house style,<br><em>drawn once.</em></h1>
+      <p class="mast__lede">
+        One sheet for every token and component the
+        platform is built from. Architectural, editorial, precise — generous whitespace,
+        strong hierarchy, fine technical line work. Motion only where it means something.
+        Unverified facts appear as marked placeholders, never inventions.
       </p>
-      <p class="hero__note">Internal reference · <code>noindex</code> · placeholder policy enforced throughout</p>
+      <dl class="mast__block" aria-label="Sheet title block">
+        <div><dt>project</dt><dd>Nirnoy platform</dd></div>
+        <div><dt>sheet</dt><dd>SG-01 · design language</dd></div>
+        <div><dt>scale</dt><dd>1:1 @ 1440</dd></div>
+        <div><dt>rev</dt><dd>A — phase 2</dd></div>
+        <div><dt>type</dt><dd>Fraunces · Archivo · Plex Mono</dd></div>
+      </dl>
+    </header>
+
+    <!-- ══════════ 01 · COLOUR ══════════ -->
+    <section class="sec" aria-labelledby="s-colour">
+      <div class="sec__margin"><span class="sec__num">01</span><span class="sec__vert">colour</span></div>
+      <div class="sec__body">
+        <h2 class="sec__title" id="s-colour">Material library</h2>
+        <p class="sec__lede">
+          Colour is specified like a material palette — ink surfaces, linen text,
+          travertine clay, brushed brass. Ratios are measured, not claimed:
+          every text token is proven AA against the ink ground in the test suite.
+        </p>
+
+        <div class="stack" aria-label="Ink surfaces">
+          {inkStrips.map((s) => (
+            <div class="strip strip--ink" style={`background:${s.hex}`}>
+              <span class="strip__name">{s.name}</span>
+              <span class="strip__note">{s.note}{s.ratio && <i class="strip__ratio"> · {s.ratio} w/ linen-50</i>}</span>
+              <span class="strip__hex">{s.hex}</span>
+            </div>
+          ))}
+        </div>
+
+        {materialGroups.map((g) => (
+          <div class="group">
+            <p class="group__family">{g.family}</p>
+            <div class="stack">
+              {g.strips.map((s) => (
+                <div class={`strip strip--${g.text}`} style={`background:${s.hex}`}>
+                  <span class="strip__name">{s.name}</span>
+                  <span class="strip__note">{s.note}{s.ratio && <i class="strip__ratio"> · {s.ratio} on ink-900</i>}</span>
+                  <span class="strip__hex">{s.hex}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+
+        <div class="proof">
+          <p class="proof__line proof__line--display">Ink carries Linen.</p>
+          <p class="proof__line proof__line--accent">Brass speaks only when it matters.</p>
+          <p class="proof__cap">live proof — 15.4:1 and 11.4:1, measured on this ground</p>
+        </div>
+      </div>
     </section>
 
-    <!-- ============ 01 color ============ -->
-    <section class="sec" aria-labelledby="sg-color">
-      <SectionHeader eyebrow="Tokens 01" title="Color" lead="Scales for ink surfaces, linen text, clay neutrals, brass accents and muted status. Contrast ratios measured against ink-900. Semantic aliases in tokens.css are the only permitted references in components." />
-      {colors.map((g) => (
-        <div class="swatch-group">
-          <h3 class="swatch-group__name">{g.group}</h3>
-          <div class="swatch-grid">
-            {g.tokens.map(([name, hex, note]) => (
-              <div class="swatch">
-                <span class="swatch__chip" style={`background:${hex}`} aria-hidden="true"></span>
-                <span class="swatch__name">{name}</span>
-                <span class="swatch__hex">{hex}</span>
-                <span class="swatch__note">{note}</span>
+    <!-- ══════════ 02 · TYPOGRAPHY ══════════ -->
+    <section class="sec" aria-labelledby="s-type">
+      <div class="sec__margin"><span class="sec__num">02</span><span class="sec__vert">typography</span></div>
+      <div class="sec__body">
+        <h2 class="sec__title" id="s-type">Specimen plates</h2>
+        <p class="sec__lede">
+          Fraunces carries the voice; Archivo does the work; Plex Mono annotates.
+          Hierarchy is demonstrated, not tabulated — every plate is set at true size.
+        </p>
+
+        <figure class="plate plate--display" aria-label="Display specimen with baseline grid">
+          <span class="plate__grid" aria-hidden="true"></span>
+          <span class="plate__dim plate__dim--cap" aria-hidden="true"><i></i>cap</span>
+          <span class="plate__dim plate__dim--base" aria-hidden="true"><i></i>baseline</span>
+          <blockquote class="plate__specimen">Drawn<br><em>with intent.</em></blockquote>
+          <figcaption class="plate__cap">display-1 · Fraunces light · clamp(2.75rem, 6vw, 5rem) · -0.015em</figcaption>
+        </figure>
+
+        <div class="editorial" aria-label="Hierarchy demonstration">
+          <p class="ed__eyebrow">selected work</p>
+          <h3 class="ed__title">Spaces that outlive trends</h3>
+          <p class="ed__body">
+            <span class="ed__dropcap">T</span>he editorial register: a display headline,
+            a body that breathes at 1.7, and meta annotation in mono. Whitespace is
+            structural — it is not decoration, it is load-bearing.
+          </p>
+          <p class="ed__meta">gulshan · 4,200 sqft · [PLACEHOLDER] — verify before launch</p>
+        </div>
+
+        <div class="trio">
+          <div class="trio__col">
+            <p class="trio__label">Fraunces · display</p>
+            <p class="trio__glyphs--serif">Aa Gg Qq Rr 1234</p>
+            <p class="trio__note">serif · opsz 9–144 · light 300–500 · italic for emphasis</p>
+          </div>
+          <div class="trio__col">
+            <p class="trio__label">Archivo · ui</p>
+            <p class="trio__glyphs--sans">Aa Gg Qq Rr 1234</p>
+            <p class="trio__note">grotesque · 300–600 · small caps via tracking 0.42em</p>
+          </div>
+          <div class="trio__col">
+            <p class="trio__label">Plex Mono · annotation</p>
+            <p class="trio__glyphs--mono">Aa Gg 0O 1l 1234</p>
+            <p class="trio__note">technical voice · dimensions, ratios, sheet notes</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 03 · GEOMETRY ══════════ -->
+    <section class="sec" aria-labelledby="s-geo">
+      <div class="sec__margin"><span class="sec__num">03</span><span class="sec__vert">geometry</span></div>
+      <div class="sec__body">
+        <h2 class="sec__title" id="s-geo">Spacing, radius, elevation, depth</h2>
+        <p class="sec__lede">
+          A 4px base scale drawn like a dimensioned rule. Radii stay restrained;
+          hairlines are preferred to shadows; depth is a single documented stack.
+        </p>
+
+        <div class="geo">
+          <div class="geo__col">
+            <p class="geo__h">spacing · px</p>
+            {spacingSteps.map((s) => (
+              <div class="dimrow">
+                <span class="dimrow__val">{s}</span>
+                <span class="dimrow__bar"><i style={`width:${Math.min(s, 160)}px`}></i></span>
+              </div>
+            ))}
+          </div>
+
+          <div class="geo__col">
+            <p class="geo__h">radius</p>
+            <div class="radgrid">
+              {[['none', '0px'], ['hair', '2px'], ['soft', '6px'], ['panel', '12px'], ['card', '18px'], ['full', '999px']].map((r) => (
+                <span class="rad" style={`border-radius:${r[1]}`}>
+                  <b>{r[0]}</b><small>{r[1]}</small>
+                </span>
+              ))}
+            </div>
+            <p class="geo__h geo__h--gap">elevation</p>
+            <div class="elegrid">
+              <span class="ele" style="box-shadow:var(--shadow-hair)">hair — preferred</span>
+              <span class="ele" style="box-shadow:var(--shadow-raise-1)">raise-1</span>
+              <span class="ele" style="box-shadow:var(--shadow-raise-2)">raise-2</span>
+            </div>
+          </div>
+
+          <div class="geo__col geo__col--wide">
+            <p class="geo__h">z-index · section A–A</p>
+            <svg viewBox="0 0 340 208" class="zcut" role="img" aria-label="Layer stack section drawing: base 1, sticky 200, header 300, overlay 400, modal 500, toast 600">
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <g>
+                  <rect
+                    x={44 + i * 10}
+                    y={178 - i * 27}
+                    width="216"
+                    height="21"
+                    class:list={['zcut__layer', i % 2 === 0 && 'zcut__layer--fill']}
+                  />
+                  <line
+                    x1={44 + i * 10 + 216}
+                    y1={178 - i * 27 + 21}
+                    x2={312}
+                    y2={178 - i * 27 + 21}
+                    class="zcut__lead"
+                  />
+                  <text x={316} y={178 - i * 27 + 15} class="zcut__label" text-anchor="end">
+                    {zLayers[i]}
+                  </text>
+                </g>
+              ))}
+              <line x1="34" y1="196" x2="34" y2="30" class="zcut__axis" />
+              <text x="14" y="110" class="zcut__label zcut__label--rot" transform="rotate(-90 14 110)">stack ↑</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 04 · MOTION ══════════ -->
+    <section class="sec" aria-labelledby="s-motion">
+      <div class="sec__margin"><span class="sec__num">04</span><span class="sec__vert">motion</span></div>
+      <div class="sec__body">
+        <h2 class="sec__title" id="s-motion">One motion system</h2>
+        <p class="sec__lede">
+          Durations and easings are tokens, drawn here at true control points.
+          Motion expresses a state change or spatial continuity — nothing else.
+          Reduced-motion collapses every duration to zero.
+        </p>
+
+        <div class="curvegrid">
+          {curveFigures.map((c) => (
+            <figure class="curve">
+              <svg viewBox="0 0 200 130" role="img" aria-label={`${c.name} cubic-bezier ${c.cb.join(', ')}`}>
+                <line x1="20" y1="100" x2="188" y2="100" class="curve__axis" />
+                <line x1="20" y1="104" x2="20" y2="16" class="curve__axis" />
+                <line x1="180" y1="100" x2="180" y2="20" class="curve__axis curve__axis--dash" />
+                <line x1="20" y1="20" x2="180" y2="20" class="curve__axis curve__axis--dash" />
+                <path d={c.fig.path} class="curve__path" />
+                <circle cx={c.fig.c1[0]} cy={c.fig.c1[1]} r="3" class="curve__cp" />
+                <circle cx={c.fig.c2[0]} cy={c.fig.c2[1]} r="3" class="curve__cp" />
+                <line x1="20" y1="100" x2={c.fig.c1[0]} y2={c.fig.c1[1]} class="curve__handle" />
+                <line x1="180" y1="20" x2={c.fig.c2[0]} y2={c.fig.c2[1]} class="curve__handle" />
+                <text x="190" y="106" class="curve__t">t</text>
+                <text x="8" y="24" class="curve__t">p</text>
+              </svg>
+              <figcaption>
+                <b>{c.name}</b>
+                <span class="mono">cubic-bezier({c.cb.join(', ')})</span>
+                <span class="mono">{c.use}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+
+        <div class="timeline">
+          <p class="geo__h">duration scale · ms</p>
+          {durations.map((d) => (
+            <div class="dimrow dimrow--dur">
+              <span class="dimrow__val dimrow__val--w">{d.ms}</span>
+              <span class="dimrow__bar"><i style={`width:${(d.ms / 900) * 100}%`}></i></span>
+              <span class="dimrow__use">{d.name} · {d.use}</span>
+            </div>
+          ))}
+          {loops.map((l) => (
+            <div class="dimrow dimrow--loop">
+              <span class="dimrow__val dimrow__val--w">{l.ms}</span>
+              <span class="dimrow__bar"><i style={`width:${(l.ms / 1200) * 100}%`}></i></span>
+              <span class="dimrow__use">{l.name} · {l.use} · infinite, transform-only</span>
+            </div>
+          ))}
+        </div>
+
+        <div class="livedemo">
+          <div class="livedemo__stage" data-motion-demo>
+            <div class="livedemo__box" data-motion-box>A</div>
+          </div>
+          <div class="livedemo__panel">
+            <p class="mono">entrance: scene 900ms · ease-out-soft<br/>opacity + translateY only</p>
+            <button class="livedemo__replay" data-motion-replay>replay entrance</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 05 · GRID ══════════ -->
+    <section class="sec" aria-labelledby="s-grid">
+      <div class="sec__margin"><span class="sec__num">05</span><span class="sec__vert">grid</span></div>
+      <div class="sec__body">
+        <h2 class="sec__title" id="s-grid">The column rhythm</h2>
+        <p class="sec__lede">
+          12 columns desktop · 8 tablet · 4 mobile. Container 1280 max, gutters fluid
+          1.25–5rem. The overlay is the real rhythm; the sample shows real placement.
+        </p>
+        <div class="gridov">
+          <div class="gridov__cols" aria-hidden="true">
+            {Array.from({ length: 12 }).map(() => <span class="gridov__col"></span>)}
+          </div>
+          <div class="gridov__sample">
+            <p class="gridov__h">A headline lands across columns 1–7.</p>
+            <p class="gridov__m">meta annotation sits at 9–12, mono, small — 4 / 8 / 12</p>
+          </div>
+          <div class="gridov__dim"><i></i>gutter 1.5rem<i></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 06 · COMPONENTS ══════════ -->
+    <section class="sec" aria-labelledby="s-comp">
+      <div class="sec__margin"><span class="sec__num">06</span><span class="sec__vert">components</span></div>
+      <div class="sec__body">
+        <h2 class="sec__title" id="s-comp">The bench</h2>
+        <p class="sec__lede">
+          Every component with its full state matrix. Annotations on the left margin
+          document behaviour — including what each animation is for.
+        </p>
+
+        <div class="bench">
+          <p class="bench__anno">buttons · primary / outline / ghost × sm / md / lg<br/>hover → gradient lifts · active → scale 0.98 · focus → 2px brass ring · loading → aria-busy + spinner</p>
+          <div class="bench__demo">
+            {buttonVariants.map((v) => (
+              <div class="brow">
+                <span class="brow__label mono">{v}</span>
+                <Button variant={v}>Book consultation</Button>
+                <Button variant={v} size="sm">sm</Button>
+                <Button variant={v} disabled>disabled</Button>
+                <Button variant={v} loading loadingText="Sending">loading</Button>
               </div>
             ))}
           </div>
         </div>
-      ))}
-    </section>
 
-    <!-- ============ 02 typography ============ -->
-    <section class="sec" aria-labelledby="sg-type">
-      <SectionHeader eyebrow="Tokens 02" title="Typography" lead="Fraunces for display (light, editorial), Archivo for UI and body, IBM Plex Mono for technical annotation. Latin-only scope per CLAUDE.md §8. Self-hosted WOFF2 subsets pending (CLAUDE.md §10)." />
-      <div class="spec-table">
-        {typeSpecimens.map(([token, face, sample, size]) => (
-          <div class="spec-row">
-            <span class="spec-row__token">{token}</span>
-            <span class="spec-row__face">{face}</span>
-            <span class:list={['spec-row__sample', `sg-${token}`]} >{sample}</span>
-            <span class="spec-row__size">{size}</span>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <!-- ============ 03 spacing / radius / shadow / z ============ -->
-    <section class="sec" aria-labelledby="sg-space">
-      <SectionHeader eyebrow="Tokens 03" title="Spacing, radius, shadow, z-index" lead="4px base spacing scale. Radii restrained and architectural. Hairlines preferred over shadows. Z-index scale documented once — never ad-hoc." />
-      <div class="two-col">
-        <div class="token-panel">
-          <h3 class="token-panel__title">Spacing (px)</h3>
-          <div class="space-ruler">
-            {spacingSteps.map((s) => (
-              <span class="space-step" style={`width:${s}px`}><i style={`width:${s}px`}></i>{s}</span>
-            ))}
+        <div class="bench">
+          <p class="bench__anno">inputs · text / email / textarea / select<br/>focus → brass border + 3px ring · error → role=alert live region · loading → inline spinner · labels always visible</p>
+          <div class="bench__demo bench__demo--inputs">
+            <Input id="sg-name" label="Your name" placeholder="e.g. Tanjina Ahmed" hint="empty state — guidance shown" autocomplete="name" />
+            <Input id="sg-mail" label="Email" type="email" placeholder="you@example.com" autocomplete="email" />
+            <Input id="sg-mail-err" label="Email — error state" type="email" error="Enter a valid email address — e.g. name@studio.com" />
+            <Input id="sg-budget" label="Budget range — disabled" placeholder="BDT 1.5–3 crore" disabled />
+            <Input id="sg-plot" label="Plot size — loading" type="text" placeholder="Loading districts…" loading />
+            <Input id="sg-zone" label="City — select" type="select" options={['Dhaka', 'Chattogram', 'Sylhet', 'Khulna']} />
+            <Input id="sg-brief" label="Project brief — textarea" type="textarea" placeholder="A calm penthouse for a family of four…" hint="empty state — intent first, dimensions later" />
           </div>
         </div>
-        <div class="token-panel">
-          <h3 class="token-panel__title">Radius</h3>
-          <div class="radius-grid">
-            {[['none','0px'],['hair','2px'],['soft','6px'],['panel','12px'],['card','18px'],['full','999px']].map(([name, val]) => (
-              <span class="radius-demo" style={`border-radius:${val}`}>
-                <b>{name}</b><small>{val}</small>
-              </span>
-            ))}
+
+        <div class="bench">
+          <p class="bench__anno">section header · eyebrow + display title + lead + aside<br/>the site's recurring editorial opener — alignment start | between</p>
+          <div class="bench__demo">
+            <SectionHeader eyebrow="selected work" title="Spaces that outlive trends" aside="[PLACEHOLDER] · 2019—2026" />
           </div>
         </div>
-        <div class="token-panel">
-          <h3 class="token-panel__title">Shadow / elevation</h3>
-          <div class="shadow-grid">
-            <span class="shadow-demo" style="box-shadow:var(--shadow-raise-1)">raise-1</span>
-            <span class="shadow-demo" style="box-shadow:var(--shadow-raise-2)">raise-2</span>
-            <span class="shadow-demo shadow-demo--hair" style="box-shadow:var(--shadow-hair)">hair (preferred)</span>
-            <span class="shadow-demo" style="box-shadow:var(--shadow-focus)">focus ring</span>
+
+        <div class="bench">
+          <p class="bench__anno">project card · editorial, staggered<br/>hover/focus → media breathes 1.05 + CTA reveals · loading → blueprint shimmer · empty → marked placeholder, never invented</p>
+          <div class="bench__demo bench__demo--cards">
+            <ProjectCard img="/assets/img/p1.jpg" tag="residential" title="Skyline Penthouse" meta="Gulshan · 4,200 sqft · [PLACEHOLDER]" index="01" href="#" />
+            <ProjectCard loading />
+            <ProjectCard empty emptyNote="Case study pending client approval" />
+            <ProjectCard img="/assets/img/p6.jpg" tag="interior" title="The Atrium House" meta="Baridhara · [PLACEHOLDER]" index="02" href="#" />
           </div>
         </div>
-        <div class="token-panel">
-          <h3 class="token-panel__title">Z-index scale</h3>
-          <table class="z-table">
-            <tbody>
-              <tr><td>base</td><td>1</td></tr>
-              <tr><td>sticky</td><td>200</td></tr>
-              <tr><td>header</td><td>300</td></tr>
-              <tr><td>overlay</td><td>400</td></tr>
-              <tr><td>modal</td><td>500</td></tr>
-              <tr><td>toast</td><td>600</td></tr>
-            </tbody>
-          </table>
+
+        <div class="bench">
+          <p class="bench__anno">stats · value + label + note<br/>loading → skeleton · unverified → [—] placeholder mark — numbers only when verified</p>
+          <div class="bench__demo bench__demo--stats">
+            <StatBlock label="in-house capability" note="[PLACEHOLDER] — verify before launch" placeholder />
+            <StatBlock loading label="projects delivered" />
+            <StatBlock label="years of practice" note="[PLACEHOLDER] — verify before launch" placeholder />
+          </div>
+        </div>
+
+        <div class="bench">
+          <p class="bench__anno">tabs · roving tabindex · arrows + Home/End · disabled state shown<br/>accordion · single-open, measured height · disabled + loading items shown</p>
+          <div class="bench__demo">
+            <Tabs idPrefix="sgtabs" tabs={tabs}>
+              <Fragment slot="arch"><p class="copy">Architecture scope: massing, façade studies, structural coordination, authority drawings.</p></Fragment>
+              <Fragment slot="int"><p class="copy">Interior scope: material palettes, joinery details, lighting scenes, styling.</p></Fragment>
+              <Fragment slot="pm"><p class="copy">Project management: scheduling, procurement, site supervision, handover documentation.</p></Fragment>
+            </Tabs>
+            <Accordion idPrefix="sgacc" items={accItems}>
+              <Fragment slot="scope"><p class="copy">From concept design to authority approvals — [PLACEHOLDER: full scope text].</p></Fragment>
+              <Fragment slot="fees"><p class="copy">Milestone-based fee structure — [PLACEHOLDER: never state numbers without a verified source].</p></Fragment>
+              <Fragment slot="load"><p class="copy">Content unavailable while loading.</p></Fragment>
+            </Accordion>
+          </div>
+        </div>
+
+        <div class="bench">
+          <p class="bench__anno">modal · native dialog — browser focus trap · Escape closes · scrim closes<br/>loading body state shown inside</p>
+          <div class="bench__demo">
+            <Modal id="sg-modal-1" triggerLabel="Open consultation dialog" title="Book a consultation">
+              <p>The real form lands in Phase 6. Loading state below.</p>
+              <div class="modal-loading-demo" role="status" aria-busy="true">
+                <span class="spin" aria-hidden="true"></span>
+                <span>checking calendar availability…</span>
+              </div>
+            </Modal>
+          </div>
+        </div>
+
+        <div class="bench">
+          <p class="bench__anno">media frame · 16/10 · 4/5 · 1/1 · 3/2<br/>video: poster fallback · IO-gated · paused off-screen · reduced-motion static</p>
+          <div class="bench__demo bench__demo--media">
+            <MediaFrame src="/assets/img/p2.jpg" alt="Stone bath interior study" ratio="4/5" caption="4/5 · image" />
+            <MediaFrame loading ratio="16/10" />
+            <MediaFrame empty ratio="1/1" emptyNote="Hero visual pending — 2560×1440 (CLAUDE.md §10)" />
+            <MediaFrame src="/assets/vid/hero-light.mp4" poster="/assets/vid/hero-light-poster.jpg" mode="video" ratio="16/10" caption="16/10 · ambient loop" />
+          </div>
+        </div>
+
+        <div class="bench">
+          <p class="bench__anno">breadcrumbs · aria-current on last · long trails collapse to ellipsis</p>
+          <div class="bench__demo bench__demo--crumbs">
+            <Breadcrumbs trail={[{ label: 'Home', href: '#' }, { label: 'Projects', href: '#' }, { label: 'Skyline Penthouse' }]} />
+            <Breadcrumbs trail={[
+              { label: 'Home', href: '#' },
+              { label: 'Projects', href: '#' },
+              { label: '2025', href: '#' },
+              { label: 'Q3', href: '#' },
+              { label: 'Gulshan', href: '#' },
+              { label: 'Skyline Penthouse' },
+            ]} />
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ============ 04 motion ============ -->
-    <section class="sec" aria-labelledby="sg-motion">
-      <SectionHeader eyebrow="Tokens 04" title="Motion" lead="Durations and easings are tokens, not per-component guesses. The demo box replays a representative state change (entrance + settle). All motion disables under prefers-reduced-motion." />
-      <div class="two-col">
-        <div class="token-panel">
-          <h3 class="token-panel__title">Duration / easing tokens</h3>
-          <table class="z-table">
-            <tbody>
-              <tr><td>micro</td><td>75ms</td><td>press feedback</td></tr>
-              <tr><td>fast</td><td>150ms</td><td>hover, color</td></tr>
-              <tr><td>base</td><td>300ms</td><td>panels, focus</td></tr>
-              <tr><td>emphatic</td><td>500ms</td><td>media scale</td></tr>
-              <tr><td>scene</td><td>900ms</td><td>section entrance</td></tr>
-              <tr><td>ease-out-soft</td><td colspan="2">cubic-bezier(.16,1,.3,1)</td></tr>
-              <tr><td>ease-in-out</td><td colspan="2">cubic-bezier(.65,0,.35,1)</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="token-panel">
-          <h3 class="token-panel__title">Motion demo (state change)</h3>
-          <div class="motion-demo" data-motion-demo>
-            <div class="motion-demo__box" data-motion-box>A</div>
-          </div>
-          <button class="modal__trigger" data-motion-replay>Replay entrance</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 05 grid ============ -->
-    <section class="sec" aria-labelledby="sg-grid">
-      <SectionHeader eyebrow="Tokens 05" title="Grid" lead="12-column desktop, 8 tablet, 4 mobile. Max container 1280px with fluid gutters (1.25rem → 5rem). The overlay shows column rhythm." />
-      <div class="grid-demo" aria-hidden="true">
-        {Array.from({ length: 12 }).map(() => <span class="grid-demo__col"></span>)}
-      </div>
-    </section>
-
-    <!-- ============ 06 buttons ============ -->
-    <section class="sec" aria-labelledby="sg-buttons">
-      <SectionHeader eyebrow="Component 01" title="Buttons" lead="primary · outline · ghost × sm · md · lg. State matrix: default, hover, focus-visible, active, disabled, loading (aria-busy)." />
-      <div class="state-grid">
-        {['primary','outline','ghost'].map((v) => (
-          <div class="state-row">
-            <span class="state-row__label">{v}</span>
-            <Button variant={v as any}>Book consultation</Button>
-            <Button variant={v as any} size="sm">small</Button>
-            <Button variant={v as any} size="lg">large</Button>
-            <Button variant={v as any} disabled>disabled</Button>
-            <Button variant={v as any} loading loadingText="Sending">loading</Button>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <!-- ============ 07 inputs ============ -->
-    <section class="sec" aria-labelledby="sg-inputs">
-      <SectionHeader eyebrow="Component 02" title="Inputs" lead="Text, email, textarea, select. States: empty (hint), focus, error (aria-live pattern via role=alert), disabled, loading. Labels are always visible — no placeholder-as-label." />
-      <div class="input-grid">
-        <Input id="sg-name" label="Your name" placeholder="e.g. Tanjina Ahmed" hint="Empty state — guidance shown" autocomplete="name" />
-        <Input id="sg-mail" label="Email" type="email" placeholder="you@example.com" autocomplete="email" />
-        <Input id="sg-mail-err" label="Email (error state)" type="email" error="Enter a valid email address — e.g. name@studio.com" />
-        <Input id="sg-budget" label="Budget range (disabled)" placeholder="BDT 1.5–3 crore" disabled />
-        <Input id="sg-plot" label="Plot size (loading)" type="text" placeholder="Loading districts…" loading />
-        <Input id="sg-zone" label="City (select)" type="select" options={['Dhaka', 'Chattogram', 'Sylhet', 'Khulna']} />
-        <Input id="sg-brief" label="Project brief (textarea)" type="textarea" placeholder="A calm penthouse for a family of four…" hint="Empty state — describe intent, dimensions come later" />
-      </div>
-    </section>
-
-    <!-- ============ 08 section headers ============ -->
-    <section class="sec" aria-labelledby="sg-sec">
-      <SectionHeader eyebrow="Component 03" title="Section headers" lead="Eyebrow with hairline rule, Fraunces display title, optional lead, optional aside. Two alignments." />
-      <SectionHeader eyebrow="Selected work" title="Spaces that outlive trends" aside="[PLACEHOLDER] · 2019—2026" />
-    </section>
-
-    <!-- ============ 09 project cards ============ -->
-    <section class="sec" aria-labelledby="sg-cards">
-      <SectionHeader eyebrow="Component 04" title="Project cards" lead="Hover/focus: media breathes (scale 1.05), CTA reveals. Loading: blueprint shimmer. Empty: marked placeholder — real case studies pending client approval, never invented." />
-      <div class="card-grid">
-        <ProjectCard img="/assets/img/p1.jpg" tag="residential" title="Skyline Penthouse" meta="Gulshan · 4,200 sqft · [PLACEHOLDER]" index="01" href="#" />
-        <ProjectCard loading />
-        <ProjectCard empty emptyNote="Case study pending client approval" />
-        <ProjectCard img="/assets/img/p6.jpg" tag="interior" title="The Atrium House" meta="Baridhara · [PLACEHOLDER]" index="02" href="#" />
-      </div>
-    </section>
-
-    <!-- ============ 10 stats ============ -->
-    <section class="sec" aria-labelledby="sg-stats">
-      <SectionHeader eyebrow="Component 05" title="Stats" lead="Numbers only when verified. Loading = skeleton. Unverified = marked placeholder — [—] — with note. Demo imagery from the v1 archive is a stand-in." />
-      <div class="stat-row">
-        <StatBlock label="in-house capability" note="[PLACEHOLDER] — verify before launch" placeholder />
-        <StatBlock loading label="projects delivered" />
-        <StatBlock label="years of practice" note="[PLACEHOLDER] — verify before launch" placeholder />
-      </div>
-    </section>
-
-    <!-- ============ 11 tabs ============ -->
-    <section class="sec" aria-labelledby="sg-tabs">
-      <SectionHeader eyebrow="Component 06" title="Tabs" lead="Arrow keys, Home/End, roving tabindex. One disabled tab demonstrates the state. Panels are focusable when opened." />
-      <Tabs idPrefix="sgtabs" tabs={tabs}>
-        <Fragment slot="arch"><p class="demo-copy">Architecture scope: massing, façade studies, structural coordination, authority drawings.</p></Fragment>
-        <Fragment slot="int"><p class="demo-copy">Interior scope: material palettes, joinery details, lighting scenes, styling.</p></Fragment>
-        <Fragment slot="pm"><p class="demo-copy">Project management: scheduling, procurement, site supervision, handover documentation.</p></Fragment>
-      </Tabs>
-    </section>
-
-    <!-- ============ 12 accordion ============ -->
-    <section class="sec" aria-labelledby="sg-acc">
-      <SectionHeader eyebrow="Component 07" title="Accordion" lead="Single-open with measured height animation. Disabled and loading (spinner + aria-busy) item states shown." />
-      <Accordion idPrefix="sgacc" items={accItems}>
-        <Fragment slot="scope"><p>From concept design to authority approvals — [PLACEHOLDER: full scope text].</p></Fragment>
-        <Fragment slot="fees"><p>Milestone-based fee structure — [PLACEHOLDER: never state numbers without a verified source].</p></Fragment>
-        <Fragment slot="load"><p>Content unavailable while loading.</p></Fragment>
-      </Accordion>
-    </section>
-
-    <!-- ============ 13 modal ============ -->
-    <section class="sec" aria-labelledby="sg-modal">
-      <SectionHeader eyebrow="Component 08" title="Modal" lead="Native <dialog>: focus is trapped by the browser, Escape closes, scrim click closes. Loading body state shown inside." />
-      <div class="modal-row">
-        <Modal id="sg-modal-1" triggerLabel="Open consultation dialog" title="Book a consultation">
-          <p>Dialog body — the real form lands in Phase 6. Loading state demo below.</p>
-          <div class="modal-loading-demo" role="status" aria-busy="true">
-            <span class="acc__spin" style="--acc-spin: 1" aria-hidden="true"></span>
-            <span>Checking calendar availability…</span>
-          </div>
-        </Modal>
-      </div>
-    </section>
-
-    <!-- ============ 14 media frame ============ -->
-    <section class="sec" aria-labelledby="sg-media">
-      <SectionHeader eyebrow="Component 09" title="Media frame" lead="Aspect ratios 16/10, 4/5, 1/1, 3/2. Loading = blueprint shimmer. Empty = marked placeholder with dimensions. Video: poster fallback, IO-gated, paused off-screen." />
-      <div class="media-grid">
-        <MediaFrame src="/assets/img/p2.jpg" alt="Stone bath interior" ratio="4/5" caption="4/5 · image" />
-        <MediaFrame loading ratio="16/10" />
-        <MediaFrame empty ratio="1/1" emptyNote="Hero visual pending — 2560×1440 (CLAUDE.md §10)" />
-        <MediaFrame src="/assets/vid/hero-light.mp4" poster="/assets/vid/hero-light-poster.jpg" mode="video" ratio="16/10" caption="16/10 · ambient video" />
-      </div>
-    </section>
-
-    <!-- ============ 15 breadcrumbs ============ -->
-    <section class="sec" aria-labelledby="sg-crumbs">
-      <SectionHeader eyebrow="Component 10" title="Breadcrumbs" lead="Home / section / current, aria-current on the last item. Long trails collapse with an ellipsis." />
-      <div class="crumb-stack">
-        <Breadcrumbs trail={[{ label: 'Home', href: '#' }, { label: 'Projects', href: '#' }, { label: 'Skyline Penthouse' }]} />
-        <Breadcrumbs trail={[
-          { label: 'Home', href: '#' },
-          { label: 'Projects', href: '#' },
-          { label: '2025', href: '#' },
-          { label: 'Q3', href: '#' },
-          { label: 'Gulshan', href: '#' },
-          { label: 'Skyline Penthouse' },
-        ]} />
-      </div>
-    </section>
-
-    <!-- ============ footer note ============ -->
-    <footer class="sg-foot">
-      <p>Design system complete — Phase 2 gate. Awaiting review before site chrome (Phase 3).</p>
-      <p class="sg-foot__meta">Astro 5 · Tailwind v4 tokens · WCAG 2.2 AA targets · placeholder policy enforced</p>
+    <!-- ══════════ COLOPHON ══════════ -->
+    <footer class="colophon">
+      <p class="mono">set in fraunces &amp; archivo · self-hosted latin subsets · plex mono for annotation</p>
+      <p class="mono">contrast ratios measured in the test suite (vitest) · placeholder policy enforced · sheet ends — phase 2 gate</p>
     </footer>
   </main>
 </BaseLayout>
 
 <style>
-  .page { max-width: 1280px; margin-inline: auto; padding-inline: clamp(1.25rem, 4vw, 5rem); }
-  .hero { padding-block: clamp(4rem, 10vh, 7rem) clamp(2rem, 5vh, 3rem); }
-  .hero__title {
+  /* ══════════ sheet chrome ══════════ */
+  .sheet {
+    position: relative;
+    max-width: 1240px;
+    margin-inline: auto;
+    padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.25rem, 4vw, 4rem) 4rem;
+    border-inline: 1px solid var(--color-line);
+  }
+  .reg { position: absolute; width: 15px; height: 15px; }
+  .reg::before, .reg::after { content: ''; position: absolute; background: var(--color-line-strong); }
+  .reg::before { left: 7px; top: 0; bottom: 0; width: 1px; }
+  .reg::after { top: 7px; left: 0; right: 0; height: 1px; }
+  .reg--tl { top: 0.4rem; left: 0.4rem; }
+  .reg--tr { top: 0.4rem; right: 0.4rem; }
+  .reg--bl { bottom: 0.4rem; left: 0.4rem; }
+  .reg--br { bottom: 0.4rem; right: 0.4rem; }
+  .mono { font-family: var(--font-mono); font-size: var(--text-mono-note); letter-spacing: 0.14em; color: var(--color-fg-faint); }
+  .copy { color: var(--color-fg-muted); font-size: var(--text-small); max-width: 52ch; }
+
+  /* ══════════ masthead ══════════ */
+  .mast { padding-block: clamp(2.5rem, 7vh, 5rem) clamp(2.5rem, 6vh, 4rem); }
+  .mast__kicker {
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: var(--color-accent-hi);
+  }
+  .mast__title {
     font-family: var(--font-display);
     font-weight: 300;
     font-size: var(--text-display-1);
-    line-height: var(--text-display-1--line-height);
-    letter-spacing: var(--text-display-1--letter-spacing);
-    margin-block: 1.2rem 1.4rem;
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+    margin-block: 1.6rem 1.8rem;
+    max-width: 14ch;
   }
-  .hero__title em { font-style: italic; color: var(--color-accent-hi); font-weight: 400; }
-  .hero__lead { max-width: 56ch; color: var(--color-fg-muted); font-size: var(--text-body-lg); line-height: var(--text-body-lg--line-height); }
-  .hero__note { margin-block-start: 1.6rem; font-family: var(--font-mono); font-size: var(--text-meta); letter-spacing: 0.14em; color: var(--color-linen-300); }
-  .hero__note code { color: var(--color-accent-hi); }
-
-  .sec { padding-block: clamp(2.5rem, 6vh, 4rem); border-block-start: 1px solid var(--color-line); }
-
-  /* color swatches */
-  .swatch-group { margin-block: 1.4rem; }
-  .swatch-group__name {
-    font-family: var(--font-mono);
-    font-size: var(--text-meta);
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
-    color: var(--color-fg-faint);
-    margin-block-end: 0.7rem;
+  .mast__title em { font-style: italic; font-weight: 400; color: var(--color-accent-hi); }
+  .mast__lede {
+    max-width: 52ch;
+    font-size: var(--text-body-lg);
+    line-height: var(--text-body-lg--line-height);
+    color: var(--color-fg-muted);
+    margin-block-end: clamp(2rem, 5vh, 3.5rem);
   }
-  .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; }
-  .swatch {
+  .mast__lede::first-letter {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: 3.4em;
+    float: left;
+    line-height: 0.76;
+    padding-inline-end: 0.16em;
+    padding-block-start: 0.06em;
+    color: var(--color-accent-hi);
+  }
+  .mast__block {
+    display: flex;
+    flex-wrap: wrap;
+    border: 1px solid var(--color-line-strong);
+    width: fit-content;
+    max-width: 100%;
+  }
+  .mast__block div {
+    padding: 0.6rem 1rem;
+    border-inline-start: 1px solid var(--color-line);
     display: grid;
-    grid-template-columns: 1fr;
     gap: 0.2rem;
-    padding: 0.75rem;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-soft);
+    min-height: 3.4rem;
+    align-content: start;
   }
-  .swatch__chip { width: 100%; height: 2.6rem; border-radius: var(--radius-hair); border: 1px solid var(--color-line); }
-  .swatch__name { font-size: var(--text-small); color: var(--color-fg); font-weight: 500; margin-block-start: 0.3rem; }
-  .swatch__hex { font-family: var(--font-mono); font-size: var(--text-meta); color: var(--color-fg-muted); }
-  .swatch__note { font-size: var(--text-meta); color: var(--color-linen-300); letter-spacing: 0.06em; }
+  .mast__block div:first-child { border-inline-start: 0; }
+  .mast__block dt {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--color-linen-400);
+  }
+  .mast__block dd { font-size: var(--text-small); color: var(--color-linen-200); }
 
-  /* type specimens */
-  .spec-row {
+  /* ══════════ section scaffolding ══════════ */
+  .sec {
     display: grid;
-    grid-template-columns: 7rem 10rem 1fr 9rem;
-    gap: 1rem;
-    align-items: baseline;
-    padding-block: 0.9rem;
+    grid-template-columns: minmax(4.2rem, 6.5rem) minmax(0, 1fr);
+    gap: clamp(1rem, 3.5vw, 3rem);
+    padding-block: clamp(3rem, 7vh, 5.5rem);
     border-block-start: 1px solid var(--color-line);
   }
-  @media (max-width: 760px) {
-    .spec-row {
-      grid-template-columns: 5.4rem 1fr;
-      row-gap: 0.3rem;
-    }
-    .spec-row__face { grid-column: 2; grid-row: 1; font-size: 0.6rem; }
-    .spec-row__sample { grid-column: 1 / -1; grid-row: 2; overflow-wrap: anywhere; }
-    .spec-row__size { grid-column: 1; grid-row: 1; }
+  .sec__margin { display: flex; flex-direction: column; align-items: flex-start; gap: 0.8rem; }
+  .sec__num {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(2.4rem, 4.5vw, 3.8rem);
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
+    color: color-mix(in oklab, var(--color-brass-300) 50%, transparent);
   }
-  .spec-row__token, .spec-row__face, .spec-row__size {
+  .sec__vert {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--color-linen-400);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+  .sec__title {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: var(--text-display-2);
+    line-height: 1.08;
+    max-width: 16ch;
+  }
+  .sec__lede {
+    margin-block: 1.1rem clamp(1.8rem, 4vh, 2.8rem);
+    max-width: 54ch;
+    font-size: var(--text-body-lg);
+    line-height: var(--text-body-lg--line-height);
+    color: var(--color-fg-muted);
+  }
+
+  /* ══════════ 01 colour strips ══════════ */
+  .group { margin-block-start: clamp(1.8rem, 4vh, 2.6rem); }
+  .group__family {
     font-family: var(--font-mono);
     font-size: var(--text-meta);
-    letter-spacing: 0.1em;
-    color: var(--color-fg-faint);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--color-linen-300);
+    margin-block-end: 0.75rem;
   }
-  .spec-row__sample { color: var(--color-fg); }
-  .sg-display-1 { font-family: var(--font-display); font-weight: 300; font-size: var(--text-display-1); line-height: 1.05; }
-  .sg-display-2 { font-family: var(--font-display); font-weight: 300; font-size: var(--text-display-2); line-height: 1.1; }
-  .sg-display-3 { font-family: var(--font-display); font-weight: 300; font-size: var(--text-display-3); line-height: 1.15; }
-  .sg-title { font-family: var(--font-display); font-size: var(--text-title); }
-  .sg-body-lg { font-size: var(--text-body-lg); line-height: var(--text-body-lg--line-height); }
-  .sg-body { font-size: var(--text-body); line-height: var(--text-body--line-height); }
-  .sg-small { font-size: var(--text-small); }
-  .sg-eyebrow { font-size: var(--text-eyebrow); letter-spacing: var(--text-eyebrow--letter-spacing); text-transform: uppercase; font-weight: 500; color: var(--color-accent-hi); }
-  .sg-meta { font-size: var(--text-meta); letter-spacing: var(--text-meta--letter-spacing); text-transform: uppercase; }
-  .sg-mono-note { font-family: var(--font-mono); font-size: var(--text-mono-note); color: var(--color-accent-hi); }
+  .stack { display: grid; }
+  .strip {
+    display: grid;
+    grid-template-columns: minmax(5.5rem, 9rem) 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1.1rem;
+    border: 1px solid var(--color-line);
+    border-block-start-width: 0;
+  }
+  .strip:first-child { border-block-start-width: 1px; }
+  .strip--ink { color: var(--color-linen-200); }
+  .strip--dark { color: var(--color-ink-900); }
+  .strip__name { font-family: var(--font-mono); font-size: var(--text-mono-note); letter-spacing: 0.12em; }
+  .strip__note { font-size: var(--text-small); opacity: 0.85; }
+  .strip__ratio { display: block; font-style: normal; font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.1em; opacity: 0.9; }
+  .strip__hex { font-family: var(--font-mono); font-size: var(--text-mono-note); letter-spacing: 0.08em; }
 
-  /* token panels */
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-  @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
-  .token-panel { border: 1px solid var(--color-line); border-radius: var(--radius-soft); padding: 1.2rem; }
-  .token-panel__title {
+  .proof {
+    margin-block-start: clamp(2rem, 5vh, 3rem);
+    padding: clamp(2rem, 5vh, 3.2rem) clamp(1.5rem, 4vw, 2.5rem);
+    background: var(--color-ink-900);
+    border: 1px solid var(--color-line-strong);
+  }
+  .proof__line--display {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: var(--text-display-2);
+    line-height: 1.1;
+    color: var(--color-linen-50);
+  }
+  .proof__line--accent {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: var(--text-display-3);
+    line-height: 1.15;
+    color: var(--color-brass-300);
+    margin-block-start: 0.8rem;
+  }
+  .proof__cap {
+    margin-block-start: 1.6rem;
     font-family: var(--font-mono);
     font-size: var(--text-meta);
     letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: var(--color-fg-faint);
+    color: var(--color-linen-300);
+  }
+
+  /* ══════════ 02 type plates ══════════ */
+  .plate--display {
+    position: relative;
+    margin: 0;
+    padding: clamp(2rem, 5vh, 3.2rem) clamp(1.5rem, 4vw, 2.5rem) 1.4rem;
+    border: 1px solid var(--color-line-strong);
+    overflow: hidden;
+  }
+  .plate__grid {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      180deg,
+      transparent 0 27px,
+      color-mix(in oklab, var(--color-linen-50) 7%, transparent) 27px 28px
+    );
+    pointer-events: none;
+  }
+  .plate__specimen {
+    position: relative;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(3rem, 9vw, 6.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+    color: var(--color-fg);
+  }
+  .plate__specimen em { font-style: italic; font-weight: 400; color: var(--color-accent-hi); }
+  .plate__dim {
+    position: absolute;
+    right: clamp(1.5rem, 4vw, 2.5rem);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--color-linen-400);
+  }
+  .plate__dim i {
+    display: block;
+    width: clamp(3rem, 8vw, 6rem);
+    height: 1px;
+    background: var(--color-line-strong);
+  }
+  .plate__dim--cap { top: clamp(2.2rem, 6vh, 3.6rem); }
+  .plate__dim--base { top: clamp(4.4rem, 12vh, 7.2rem); }
+  .plate__cap {
+    margin-block-start: 1.2rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-linen-300);
+  }
+
+  .editorial {
+    margin-block-start: clamp(2rem, 5vh, 3rem);
+    padding-block-start: clamp(1.6rem, 4vh, 2.4rem);
+    border-block-start: 1px dashed var(--color-line-strong);
+    max-width: 60ch;
+  }
+  .ed__eyebrow {
+    font-size: var(--text-eyebrow);
+    letter-spacing: var(--text-eyebrow--letter-spacing);
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--color-accent-hi);
+  }
+  .ed__title {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: var(--text-display-3);
+    line-height: 1.12;
+    margin-block: 0.9rem 1.1rem;
+  }
+  .ed__body { font-size: var(--text-body-lg); line-height: var(--text-body-lg--line-height); color: var(--color-fg-muted); }
+  .ed__dropcap::first-letter {
+    font-family: var(--font-display);
+    font-size: 3.1em;
+    font-weight: 300;
+    float: left;
+    line-height: 0.78;
+    padding-inline-end: 0.14em;
+    padding-block-start: 0.05em;
+    color: var(--color-accent-hi);
+  }
+  .ed__meta {
+    margin-block-start: 1.3rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-note);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-linen-300);
+  }
+
+  .trio {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(1.2rem, 3vw, 2.5rem);
+    margin-block-start: clamp(2rem, 5vh, 3rem);
+  }
+  .trio__label {
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--color-linen-300);
+    border-block-end: 1px solid var(--color-line);
+    padding-block-end: 0.7rem;
+    margin-block-end: 1.1rem;
+  }
+  .trio__glyphs--serif { font-family: var(--font-display); font-weight: 300; font-size: clamp(1.7rem, 3.4vw, 2.6rem); color: var(--color-fg); }
+  .trio__glyphs--sans { font-family: var(--font-ui); font-weight: 400; font-size: clamp(1.7rem, 3.4vw, 2.6rem); color: var(--color-fg); }
+  .trio__glyphs--mono { font-family: var(--font-mono); font-weight: 400; font-size: clamp(1.7rem, 3.4vw, 2.6rem); color: var(--color-fg); }
+  .trio__note { margin-block-start: 0.8rem; font-family: var(--font-mono); font-size: var(--text-meta); letter-spacing: 0.14em; color: var(--color-linen-300); }
+
+  /* ══════════ 03 geometry ══════════ */
+  .geo { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 3rem); }
+  .geo__col--wide { grid-column: 1 / -1; }
+  .geo__h {
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--color-linen-300);
+    border-block-end: 1px solid var(--color-line);
+    padding-block-end: 0.6rem;
     margin-block-end: 1rem;
   }
-  .space-ruler { display: flex; flex-direction: column; gap: 0.4rem; }
-  .space-step { display: flex; align-items: center; gap: 0.6rem; font-family: var(--font-mono); font-size: var(--text-meta); color: var(--color-fg-faint); }
-  .space-step i { display: block; height: 0.9rem; background: linear-gradient(90deg, var(--color-accent), var(--color-accent-hi)); border-radius: var(--radius-hair); }
-  .radius-grid { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-  .radius-demo {
-    display: grid; place-items: center; gap: 0.1rem;
-    width: 5.4rem; height: 5.4rem;
+  .geo__h--gap { margin-block-start: 2rem; }
+  .dimrow { display: grid; grid-template-columns: 3.2rem 1fr; align-items: center; gap: 0.9rem; padding-block: 0.3rem; }
+  .dimrow__val { font-family: var(--font-mono); font-size: var(--text-mono-note); color: var(--color-fg-faint); text-align: end; }
+  .dimrow__bar { position: relative; height: 12px; }
+  .dimrow__bar::before, .dimrow__bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--color-line-strong);
+  }
+  .dimrow__bar::before { left: 0; }
+  .dimrow__bar::after { left: 160px; }
+  .dimrow__bar i {
+    position: absolute;
+    left: 0;
+    top: 5px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-brass-500), var(--color-brass-300));
+  }
+  .dimrow--dur, .dimrow--loop { grid-template-columns: 3.2rem minmax(0, 1fr) auto; }
+  .dimrow--dur .dimrow__bar::after, .dimrow--loop .dimrow__bar::after { left: 100%; }
+  .dimrow__use { font-family: var(--font-mono); font-size: var(--text-meta); letter-spacing: 0.1em; color: var(--color-linen-300); }
+  .dimrow--loop .dimrow__bar i { background: repeating-linear-gradient(90deg, var(--color-brass-500) 0 6px, transparent 6px 12px); }
+
+  .radgrid { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+  .rad {
+    display: grid;
+    place-items: center;
+    gap: 0.2rem;
+    width: 5.2rem;
+    height: 5.2rem;
     border: 1px solid var(--color-line-strong);
     background: var(--color-surface-2);
-    padding: 0.4rem;
   }
-  .radius-demo b { font-size: var(--text-meta); color: var(--color-fg); }
-  .radius-demo small { font-family: var(--font-mono); font-size: 0.6rem; color: var(--color-linen-400); }
-  .shadow-grid { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
-  .shadow-demo {
-    display: grid; place-items: center;
-    width: 7rem; height: 3.4rem;
-    border-radius: var(--radius-soft);
+  .rad b { font-size: var(--text-meta); color: var(--color-fg); font-weight: 500; }
+  .rad small { font-family: var(--font-mono); font-size: 0.6rem; color: var(--color-linen-400); }
+  .elegrid { display: flex; flex-wrap: wrap; gap: 1.2rem; }
+  .ele {
+    display: grid;
+    place-items: center;
+    width: 7.5rem;
+    height: 3.6rem;
     background: var(--color-surface-1);
     font-family: var(--font-mono);
     font-size: var(--text-meta);
     color: var(--color-fg-muted);
+    border-radius: var(--radius-soft);
   }
-  .shadow-demo--hair { border: 1px solid transparent; }
-  .z-table { width: 100%; border-collapse: collapse; }
-  .z-table td { padding: 0.45rem 0.6rem; border-block-end: 1px solid var(--color-line); font-family: var(--font-mono); font-size: var(--text-meta); color: var(--color-fg-muted); }
-  .z-table td:first-child { color: var(--color-accent-hi); }
 
-  /* motion demo */
-  .motion-demo { border: 1px dashed var(--color-line-strong); border-radius: var(--radius-soft); height: 8rem; display: grid; place-items: center; overflow: hidden; }
-  .motion-demo__box {
-    display: grid; place-items: center;
-    width: 4.5rem; height: 4.5rem;
+  .zcut { width: 100%; max-width: 420px; height: auto; }
+  .zcut__layer { fill: none; stroke: var(--color-linen-300); stroke-width: 1; }
+  .zcut__layer--fill { fill: color-mix(in oklab, var(--color-linen-50) 4%, transparent); }
+  .zcut__lead { stroke: var(--color-line-strong); stroke-width: 1; stroke-dasharray: 3 4; }
+  .zcut__label { font-family: var(--font-mono); font-size: 9px; fill: var(--color-linen-300); letter-spacing: 0.12em; }
+  .zcut__axis { stroke: var(--color-line-strong); stroke-width: 1; }
+  .zcut__label--rot { fill: var(--color-linen-400); }
+
+  /* ══════════ 04 motion ══════════ */
+  .curvegrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.2rem, 3vw, 2.5rem); }
+  .curve { margin: 0; }
+  .curve svg { width: 100%; height: auto; border: 1px solid var(--color-line); background: var(--color-surface-1); }
+  .curve__axis { stroke: var(--color-line); stroke-width: 1; }
+  .curve__axis--dash { stroke-dasharray: 3 4; }
+  .curve__path { fill: none; stroke: var(--color-brass-300); stroke-width: 1.6; }
+  .curve__cp { fill: var(--color-ink-900); stroke: var(--color-brass-300); stroke-width: 1.4; }
+  .curve__handle { stroke: var(--color-line-strong); stroke-width: 1; stroke-dasharray: 2 3; }
+  .curve__t { font-family: var(--font-mono); font-size: 8px; fill: var(--color-linen-400); }
+  .curve figcaption { display: grid; gap: 0.2rem; margin-block-start: 0.7rem; }
+  .curve figcaption b { font-family: var(--font-mono); font-size: var(--text-mono-note); letter-spacing: 0.14em; color: var(--color-accent-hi); font-weight: 500; }
+
+  .timeline { margin-block-start: clamp(1.8rem, 4vh, 2.6rem); max-width: 560px; }
+  .livedemo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 280px);
+    gap: clamp(1.2rem, 3vw, 2.5rem);
+    align-items: stretch;
+    margin-block-start: clamp(1.8rem, 4vh, 2.6rem);
+  }
+  .livedemo__stage {
+    border: 1px dashed var(--color-line-strong);
+    display: grid;
+    place-items: center;
+    min-height: 9rem;
+    overflow: hidden;
+  }
+  .livedemo__box {
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
     background: linear-gradient(140deg, var(--color-brass-500), var(--color-brass-300));
     color: var(--color-ink-900);
     font-family: var(--font-display);
     border-radius: var(--radius-panel);
   }
-  .motion-demo__box.is-animating {
-    animation: sg-enter var(--duration-scene) var(--ease-out-soft);
-  }
+  .livedemo__box.is-animating { animation: sg-enter var(--duration-scene) var(--ease-out-soft); }
   @keyframes sg-enter {
     0% { opacity: 0; transform: translateY(2.5rem) scale(0.94); }
     60% { opacity: 1; }
     100% { opacity: 1; transform: none; }
   }
+  .livedemo__panel { display: grid; gap: 0.9rem; align-content: start; border-block-start: 1px solid var(--color-line); padding-block-start: 0.9rem; }
+  .livedemo__replay {
+    font: inherit;
+    font-size: var(--text-meta);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-accent-hi);
+    background: none;
+    border: 1px solid color-mix(in oklab, var(--color-brass-500) 55%, transparent);
+    border-radius: var(--radius-full);
+    padding: 0.75rem 1.3rem;
+    cursor: pointer;
+    transition: color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+  }
+  .livedemo__replay:hover { color: var(--color-brass-300); border-color: var(--color-brass-400); }
+  .livedemo__replay:focus-visible { outline: 2px solid var(--color-brass-300); outline-offset: 3px; }
 
-  /* grid demo */
-  .grid-demo {
+  /* ══════════ 05 grid ══════════ */
+  .gridov { position: relative; border: 1px solid var(--color-line-strong); padding: clamp(1.2rem, 3vw, 2rem); }
+  .gridov__cols {
+    position: absolute;
+    inset: clamp(1.2rem, 3vw, 2rem);
     display: grid;
     grid-template-columns: repeat(12, 1fr);
     gap: clamp(0.75rem, 1.6vw, 1.5rem);
-    padding: 1rem;
-    border: 1px dashed var(--color-line-strong);
-    border-radius: var(--radius-soft);
-    min-height: 7rem;
+    opacity: 0.5;
+    pointer-events: none;
   }
-  .grid-demo__col { background: color-mix(in oklab, var(--color-brass-500) 18%, transparent); border: 1px solid color-mix(in oklab, var(--color-brass-400) 40%, transparent); border-radius: var(--radius-hair); }
-
-  /* component demos */
-  .state-grid { display: grid; gap: 1.1rem; }
-  .state-row { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: center; padding-block: 0.5rem; }
-  .state-row__label {
+  .gridov__col {
+    background: color-mix(in oklab, var(--color-brass-500) 16%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-brass-400) 35%, transparent);
+    min-height: 10rem;
+  }
+  .gridov__sample { position: relative; padding-block: clamp(2rem, 6vh, 4rem) 0; }
+  .gridov__h {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: var(--text-display-3);
+    line-height: 1.12;
+    max-width: 22ch;
+  }
+  .gridov__m {
+    margin-block-start: 1rem;
     font-family: var(--font-mono);
     font-size: var(--text-meta);
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: var(--color-accent-hi);
-    width: 5.5rem;
-    flex: none;
+    color: var(--color-linen-300);
   }
-  .input-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0.4rem 2rem; }
-  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
-  .stat-row { display: flex; flex-wrap: wrap; gap: clamp(2rem, 5vw, 4rem); padding-block: 1rem; }
-  .demo-copy { color: var(--color-fg-muted); font-size: var(--text-small); }
-  .modal-row { display: flex; gap: 1rem; flex-wrap: wrap; }
-  .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.5rem; align-items: start; }
-  .crumb-stack { display: grid; gap: 1.1rem; }
+  .gridov__dim {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-block-start: 1.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-linen-400);
+  }
+  .gridov__dim i { flex: 1; height: 1px; background: var(--color-line-strong); }
+
+  /* ══════════ 06 bench ══════════ */
+  .bench {
+    display: grid;
+    grid-template-columns: minmax(11rem, 16rem) minmax(0, 1fr);
+    gap: clamp(1.2rem, 3vw, 3rem);
+    padding-block: clamp(1.8rem, 4vh, 2.6rem);
+    border-block-start: 1px dashed var(--color-line-strong);
+  }
+  .bench__anno {
+    font-family: var(--font-mono);
+    font-size: var(--text-mono-note);
+    line-height: 1.75;
+    letter-spacing: 0.06em;
+    color: var(--color-linen-300);
+  }
+  .bench__demo { min-width: 0; }
+  .bench__demo--inputs { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0.3rem 2rem; }
+  .bench__demo--cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.6rem; }
+  .bench__demo--stats { display: flex; flex-wrap: wrap; gap: clamp(1.8rem, 4vw, 3.4rem); padding-block: 1rem; }
+  .bench__demo--media { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1.5rem; align-items: start; }
+  .bench__demo--crumbs { display: grid; gap: 1.1rem; }
+  .brow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; padding-block: 0.55rem; border-block-end: 1px solid var(--color-line); }
+  .brow:last-child { border-block-end: 0; }
+  .brow__label { width: 4.4rem; flex: none; }
 
   .modal-loading-demo {
-    display: flex; align-items: center; gap: 0.7rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
     margin-block-start: 1rem;
     padding: 0.9rem 1.1rem;
     border: 1px solid var(--color-line-strong);
@@ -517,29 +1011,59 @@ const accItems = [
     letter-spacing: 0.12em;
     color: var(--color-fg-faint);
   }
-  .modal-loading-demo .acc__spin {
-    width: 1rem; height: 1rem; border-radius: 50%;
+  .spin {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
     border: 1.5px solid color-mix(in oklab, var(--color-brass-300) 30%, transparent);
     border-top-color: var(--color-brass-300);
     animation: sg-spin var(--duration-loop-fast) var(--ease-linear) infinite;
   }
   @keyframes sg-spin { to { transform: rotate(360deg); } }
 
-  .sg-foot { padding-block: 3rem 4rem; border-block-start: 1px solid var(--color-line); color: var(--color-fg-muted); font-size: var(--text-small); }
-  .sg-foot__meta { margin-block-start: 0.4rem; font-family: var(--font-mono); font-size: var(--text-meta); letter-spacing: 0.16em; color: var(--color-linen-400); text-transform: uppercase; }
+  /* ══════════ colophon ══════════ */
+  .colophon {
+    border-block-start: 1px solid var(--color-line);
+    padding-block-start: 1.6rem;
+    margin-block-start: clamp(2rem, 5vh, 3rem);
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  /* ══════════ responsive: deliberate mobile, not shrunken desktop ══════════ */
+  @media (max-width: 900px) {
+    .sec { grid-template-columns: minmax(0, 1fr); }
+    .sec__margin { flex-direction: row; align-items: baseline; gap: 1rem; }
+    .sec__vert { writing-mode: horizontal-tb; transform: none; }
+    .geo { grid-template-columns: 1fr; }
+    .curvegrid { grid-template-columns: 1fr; }
+    .trio { grid-template-columns: 1fr; }
+    .livedemo { grid-template-columns: 1fr; }
+    .bench { grid-template-columns: 1fr; gap: 0.9rem; }
+    .bench__anno { border-block-start: 2px solid var(--color-accent); padding-block-start: 0.7rem; }
+  }
+  @media (max-width: 560px) {
+    .strip { grid-template-columns: minmax(4.5rem, 6.5rem) 1fr; }
+    .strip__hex { display: none; }
+    .mast__block div { padding: 0.55rem 0.8rem; }
+    .dimrow--dur, .dimrow--loop { grid-template-columns: 2.8rem minmax(0, 1fr); }
+    .dimrow__use { grid-column: 2; font-size: 0.6rem; }
+  }
 </style>
 
 <script>
-  // Motion demo replay — the one replayable motion on the page.
-  const demoBox = document.querySelector<HTMLElement>('[data-motion-box]')!;
-  const replay = document.querySelector<HTMLButtonElement>('[data-motion-replay]')!;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const play = () => {
-    if (reduced.matches) return;
-    demoBox.classList.remove('is-animating');
-    void demoBox.offsetWidth; // reflow to restart animation
-    demoBox.classList.add('is-animating');
-  };
-  replay.addEventListener('click', play);
-  play();
+  // Motion demo replay — the one replayable motion on this sheet.
+  const demoBox = document.querySelector<HTMLElement>('[data-motion-box]');
+  const replay = document.querySelector<HTMLButtonElement>('[data-motion-replay]');
+  if (demoBox && replay) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const play = () => {
+      if (reduced.matches) return;
+      demoBox.classList.remove('is-animating');
+      void demoBox.offsetWidth;
+      demoBox.classList.add('is-animating');
+    };
+    replay.addEventListener('click', play);
+    play();
+  }
 </script>
